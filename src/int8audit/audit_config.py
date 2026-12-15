@@ -65,3 +65,18 @@ def check_overlap(calib_idx, eval_idx) -> list[Finding]:
         return [Finding("CALIB_EVAL_OVERLAP", "error",
                         f"{len(common)} sample(s) are used both for calibration and for evaluation")]
     return []
+
+
+def check_pool(pool_size: int, n_calib: list[int]) -> list[Finding]:
+    """The calibration pool must hold every calibration size, and should be large enough that draws differ."""
+    found = []
+    too_big = [n for n in n_calib if n > pool_size]
+    if too_big:
+        found.append(Finding("CALIB_POOL_TOO_SMALL", "error",
+                             f"calibration size(s) {too_big} exceed the calibration pool of {pool_size}"))
+    overlap = [n for n in n_calib if pool_size / 2 < n <= pool_size]
+    if overlap:
+        found.append(Finding("DRAWS_OVERLAP", "warning",
+                             f"calibration size(s) {overlap} exceed half the pool of {pool_size}, so repeated draws "
+                             "share most of their samples and the calibration noise is underestimated"))
+    return found

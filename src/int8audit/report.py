@@ -16,16 +16,29 @@ def _table(header: list[str]) -> list[str]:
     return [_row(*header), _row(*["---"] * len(header))]
 
 
-def write_report(out_dir, results, comparisons, findings, latencies, env) -> Path:
-    """`comparisons` is a list of (label_a, label_b, Comparison); `latencies` maps model path to Latency."""
-    lines = ["# int8audit report", "", "## Environment", ""]
+MEANING = ("A difference is called real only when it exceeds the noise threshold: k times the pooled standard "
+           "deviation of the repeated calibration draws, floored at one evaluation sample. This reflects "
+           "calibration draw-to-draw noise only; it is not a significance test and leaves out evaluation-set "
+           "sampling noise.")
+
+
+def write_report(out_dir, results, comparisons, findings, latencies, env, metric: str | None = None,
+                 fp32: dict | None = None) -> Path:
+    """`comparisons` is a list of (label_a, label_b, Comparison); `latencies` maps model path to Latency;
+    `fp32` maps model name to its FP32 metric value."""
+    fp32 = fp32 or {}
+    lines = ["# int8audit report", ""]
+    if metric:
+        lines += [f"Metric: {metric}", ""]
+    lines += ["## Environment", ""]
     lines += [f"- {k}: {v}" for k, v in env.items()]
     lines += ["", "## Results", ""]
-    lines += _table(["Model", "Rule", "N", "Draws", "Mean", "SD", "Min", "Max", "Failed draws"])
+    lines += _table(["Model", "Rule", "N", "Draws", "Mean", "SD", "Min", "Max", "FP32", "Drop", "Failed draws"])
     for r in results:
+        base = fp32.get(r.model, float("nan"))
         lines.append(_row(r.model, r.rule, r.n_calib, len(r.values), _fmt(r.mean), _fmt(r.sd), _fmt(r.min),
-                          _fmt(r.max), len(r.failures)))
-    lines += ["", "## Comparisons", ""]
+                          _fmt(r.max), _fmt(base), _fmt(base - r.mean), len(r.failures)))
+    lines += ["", "## Comparisons", "", MEANING, ""]
     lines += _table(["A", "B", "Mean A minus B", "Noise threshold", "Verdict", "Order flips"])
     for a, b, c in comparisons:
         flips = "yes" if c.flips else "no"

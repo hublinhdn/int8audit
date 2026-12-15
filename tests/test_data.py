@@ -31,3 +31,11 @@ def test_bad_interpolation_raises():
 def test_array_dataset():
     ds = ArrayDataset(np.zeros((3, 3, 4, 4), np.float32), np.array([1, 2, 3]))
     assert len(ds) == 3 and ds[1][1] == 2
+
+
+def test_imagefolder_skips_hidden_dirs(tmp_path):
+    for name in ["0", "1", ".ipynb_checkpoints"]:
+        (tmp_path / name).mkdir()
+        Image.new("RGB", (8, 8), (0, 0, 0)).save(tmp_path / name / "a.png")
+    ds = ImageFolder(tmp_path, Preprocess(8, 8))
+    assert list(ds.labels) == [0, 1]  # numeric labels kept despite the hidden folder

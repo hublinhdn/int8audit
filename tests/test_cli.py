@@ -1,4 +1,5 @@
 import csv
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -87,3 +88,91 @@ def test_eval_limit_is_a_random_subset_not_a_prefix(tmp_path, tiny_model, tiny_d
     assert set(evaluator.indices) <= set(full_eval)
     # a sorted prefix would cover only the first classes
     assert list(evaluator.indices) != list(full_eval[:20])
+
+
+def test_changed_metric_is_measured_again_and_reported(tmp_path, tiny_model, tiny_data):
+    cfg = _config(tmp_path, tiny_model, tiny_data, rules=["minmax"], seeds=[1, 2])
+    main(["run", "--config", str(cfg)])
+    cfg = _config(tmp_path, tiny_model, tiny_data, rules=["minmax"], seeds=[1, 2], metric="retrieval_map")
+    main(["run", "--config", str(cfg)])
+    rows = list(csv.DictReader(open(tmp_path / "out" / "results.csv")))
+    assert len(rows) == 6  # fp32 + 2 draws, measured again under the new metric
+    report = (tmp_path / "out" / "report.md").read_text()
+    assert "retrieval_map" in report
+
+
+def test_check_flags_pool_smaller_than_calibration_size(tmp_path, tiny_model, tiny_data, capsys):
+    cfg = _config(tmp_path, tiny_model, tiny_data, n_calib=[150])
+    assert main(["check", "--config", str(cfg)]) == 1
+    assert "CALIB_POOL_TOO_SMALL" in capsys.readouterr().out
+
+
+def _two_input_model(path):
+    import onnx
+    from onnx import TensorProto, helper
+
+    a = helper.make_tensor_value_info("a", TensorProto.FLOAT, [1, 2])
+    b = helper.make_tensor_value_info("b", TensorProto.FLOAT, [1, 2])
+    c = helper.make_tensor_value_info("c", TensorProto.FLOAT, [1, 2])
+    g = helper.make_graph([helper.make_node("Add", ["a", "b"], ["c"])], "two", [a, b], [c])
+    onnx.save(helper.make_model(g, opset_imports=[helper.make_opsetid("", 17)]), str(path))
+    return path
+
+
+def test_bad_model_fails_cleanly_before_any_measurement(tmp_path, tiny_model, tiny_data, capsys):
+    bad = _two_input_model(tmp_path / "two.onnx")
+    cfg = _config(tmp_path, tiny_model, tiny_data,
+                  models=[{"name": "tiny", "path": str(tiny_model)}, {"name": "two", "path": str(bad)}])
+    assert main(["run", "--config", str(cfg)]) == 2
+    assert "two" in capsys.readouterr().err
+    assert not (tmp_path / "out" / "results.csv").exists()
+
+
+def test_bench_shape_fills_dynamic_dims_from_data(tmp_path, tiny_model, tiny_data):
+    import onnx
+
+    from int8audit.cli import _bench_shape
+    from int8audit.data import ArrayDataset
+
+    m = onnx.load(str(tiny_model))
+    dims = m.graph.input[0].type.tensor_type.shape.dim
+    dims[2].dim_param, dims[3].dim_param = "h", "w"
+    path = tmp_path / "dyn.onnx"
+    onnx.save(m, str(path))
+    x, y = tiny_data
+    assert _bench_shape(path, ArrayDataset(x, y)) == (1, 3, 16, 16)
+
+
+def test_report_shows_fp32_drop_metric_and_meaning(tmp_path, tiny_model, tiny_data):
+    cfg = _config(tmp_path, tiny_model, tiny_data, rules=["minmax"], n_calib=[32, 64])
+    main(["run", "--config", str(cfg)])
+    report = (tmp_path / "out" / "report.md").read_text()
+    assert "Metric: top1" in report and "FP32" in report and "Drop" in report
+    assert "calibration draw-to-draw noise only" in report
+    assert "MISMATCHED_N" not in report  # sizes are never compared with each other
+
+
+def test_locate_samples_are_a_random_eval_subset(tmp_path, tiny_model, tiny_data):
+    from int8audit.cli import _locate_indices, _setup
+
+    cfg = load_config(_config(tmp_path, tiny_model, tiny_data))
+    _, calib, evaluator = _setup(cfg)
+    idx = _locate_indices(cfg, evaluator.indices, 20)
+    assert set(idx) <= set(evaluator.indices) and not set(idx) & set(calib)
+    assert list(idx) != list(evaluator.indices[:20])
+
+
+def test_interrupted_quantization_leaves_no_cached_model(tmp_path, tiny_model, tiny_data, monkeypatch):
+    import int8audit.cli as cli
+
+    cfg = load_config(_config(tmp_path, tiny_model, tiny_data))
+    ds, calib, _ = cli._setup(cfg)
+
+    def half_written(fp32, out, reader, rule, **kw):
+        Path(out).write_bytes(b"partial")
+        raise RuntimeError("killed")
+
+    monkeypatch.setattr(cli, "quantize", half_written)
+    with pytest.raises(RuntimeError):
+        cli._quantize_one(cfg, ds, calib, cfg.models[0], "minmax", 32, 1)
+    assert not list((tmp_path / "out" / "models").glob("*.onnx"))

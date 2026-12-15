@@ -64,7 +64,7 @@ class ImageFolder:
 
     def __init__(self, root: str | os.PathLike, preprocess: Preprocess):
         root = Path(root)
-        classes = [d.name for d in root.iterdir() if d.is_dir()]
+        classes = [d.name for d in root.iterdir() if d.is_dir() and not d.name.startswith(".")]
         if not classes:
             raise ValueError(f"no class folders under {root}")
         numeric = all(c.isdigit() for c in classes)
@@ -73,7 +73,7 @@ class ImageFolder:
         self.paths, labels = [], []
         for c in classes:
             for f in sorted((root / c).iterdir()):
-                if f.suffix.lower() in IMAGE_EXTENSIONS:
+                if f.suffix.lower() in IMAGE_EXTENSIONS and not f.name.startswith("."):
                     self.paths.append(f)
                     labels.append(label_of[c])
         self.labels = np.asarray(labels, np.int64)

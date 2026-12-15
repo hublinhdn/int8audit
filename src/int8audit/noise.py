@@ -69,8 +69,13 @@ def measure(model_path, calib_dataset, calib_pool, evaluator, rule: Rule, n_cali
     return NoiseResult(Path(model_path).stem, rule.name, n_calib, ok_seeds, values, failures)
 
 
-def compare(a: NoiseResult, b: NoiseResult, k: float = 2.0) -> Comparison:
+def compare(a: NoiseResult, b: NoiseResult, k: float = 2.0, resolution: float = 0.0) -> Comparison:
     """Call a and b different only when their mean difference exceeds k pooled standard deviations.
+
+    The standard deviations are those of the calibration draws only: this is a guard against reading
+    calibration noise as a difference, not a significance test (evaluation-set sampling noise is not in it).
+    `resolution` is a floor for the threshold, typically one evaluation sample (1 / number of samples), so
+    draws that happen to give identical values do not make any difference look real.
 
     `flips` is True when both were measured on the same calibration draws and the per-draw difference
     changes sign, i.e. a single calibration could have reported either order.
@@ -78,7 +83,7 @@ def compare(a: NoiseResult, b: NoiseResult, k: float = 2.0) -> Comparison:
     if len(a.values) < 2 or len(b.values) < 2:
         raise ValueError("compare needs at least two calibration draws on each side to estimate the noise")
     diff = a.mean - b.mean
-    threshold = k * math.sqrt((a.sd ** 2 + b.sd ** 2) / 2)
+    threshold = max(k * math.sqrt((a.sd ** 2 + b.sd ** 2) / 2), resolution)
     verdict = "within noise" if abs(diff) <= threshold else ("a>b" if diff > 0 else "b>a")
     flips = False
     if a.seeds == b.seeds:

@@ -13,7 +13,7 @@ import onnx
 import onnxruntime as ort
 
 FIELDS = ["model", "rule", "n_calib", "seed", "metric", "value", "status", "message", "model_sha256",
-          "measured_at"]
+          "run_signature", "onnxruntime", "measured_at"]
 
 
 def fingerprint(path) -> dict:
@@ -38,6 +38,7 @@ class ResultsTable:
 
     def append(self, **row):
         row.setdefault("measured_at", datetime.now().astimezone().isoformat(timespec="seconds"))
+        row.setdefault("onnxruntime", ort.__version__)
         missing = set(FIELDS) - set(row)
         if missing:
             raise ValueError(f"missing result fields: {sorted(missing)}")
@@ -55,7 +56,10 @@ class ResultsTable:
         with open(self.path, newline="") as f:
             return list(csv.DictReader(f))
 
-    def done_keys(self, model_sha256: str | None = None) -> set[tuple[str, str, int, int]]:
-        """Keys already measured; with `model_sha256`, only rows measured on that exact model file."""
-        return {(r["model"], r["rule"], int(r["n_calib"]), int(r["seed"])) for r in self.rows()
-                if model_sha256 is None or r["model_sha256"] == model_sha256}
+    def done_keys(self, model_sha256: str | None = None) -> set[tuple[str, str, int, int, str]]:
+        """(model, rule, n_calib, seed, run_signature) of successful rows; failed rows are measured again.
+
+        With `model_sha256`, only rows measured on that exact model file count.
+        """
+        return {(r["model"], r["rule"], int(r["n_calib"]), int(r["seed"]), r["run_signature"]) for r in self.rows()
+                if r["status"] == "ok" and (model_sha256 is None or r["model_sha256"] == model_sha256)}

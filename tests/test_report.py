@@ -22,10 +22,10 @@ def test_environment_has_versions():
 def test_results_table_done_keys(tmp_path):
     t = ResultsTable(tmp_path / "results.csv")
     t.append(model="m", rule="minmax", n_calib=256, seed=1, metric="top1", value=0.5, status="ok", message="",
-             model_sha256="x")
+             model_sha256="x", run_signature="s")
     t.append(model="m", rule="minmax", n_calib=256, seed=2, metric="top1", value=0.6, status="ok", message="",
-             model_sha256="x")
-    assert t.done_keys() == {("m", "minmax", 256, 1), ("m", "minmax", 256, 2)}
+             model_sha256="x", run_signature="s")
+    assert t.done_keys() == {("m", "minmax", 256, 1, "s"), ("m", "minmax", 256, 2, "s")}
 
 
 def test_write_report_sections(tmp_path):
@@ -38,3 +38,10 @@ def test_write_report_sections(tmp_path):
     for h in ["## Environment", "## Results", "## Comparisons", "## Configuration findings", "## Latency"]:
         assert h in text
     assert "ENTROPY_SINGLE_THRESHOLD" in text and "within noise" in text
+
+
+def test_failed_rows_are_not_done(tmp_path):
+    t = ResultsTable(tmp_path / "results.csv")
+    t.append(model="m", rule="minmax", n_calib=256, seed=1, metric="top1", value=float("nan"), status="failed",
+             message="boom", model_sha256="x", run_signature="s")
+    assert t.done_keys("x") == set()

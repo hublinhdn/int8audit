@@ -61,3 +61,8 @@ def test_measure_fixed_batch_model(tiny_model_fixed_batch, tiny_data, tmp_path):
     r = measure(tiny_model_fixed_batch, ds, np.arange(100), ev, RULES["minmax"], n_calib=8, seeds=(1,),
                 workdir=tmp_path)
     assert not r.failures and len(r.values) == 1
+
+
+def test_threshold_floor_when_draws_are_identical():
+    c = compare(_res([0.500, 0.500]), _res([0.501, 0.501]), resolution=0.01)
+    assert c.threshold == pytest.approx(0.01) and c.verdict == "within noise"

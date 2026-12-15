@@ -36,3 +36,11 @@ def test_overlap_is_an_error():
     found = check_overlap([1, 2, 3], [3, 4])
     assert found[0].severity == "error" and found[0].code == "CALIB_EVAL_OVERLAP" and "1" in found[0].message
     assert check_overlap([1, 2], [3, 4]) == []
+
+
+def test_pool_checks():
+    from int8audit.audit_config import check_pool
+
+    assert [f.code for f in check_pool(100, [150])] == ["CALIB_POOL_TOO_SMALL"]
+    assert [f.code for f in check_pool(100, [80])] == ["DRAWS_OVERLAP"]
+    assert check_pool(1000, [64, 256]) == []

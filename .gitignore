@@ -11,3 +11,6 @@ dist/
 *.onnx
 data/
 runs/
+.superpowers/
+models/
+runs/

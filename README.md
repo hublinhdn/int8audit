@@ -2,21 +2,73 @@
 
 Task-level auditing of 8-bit post-training quantization of ONNX models.
 
-> **Status: under development.** No release yet; the interface described below is the planned one.
+> **Status: pre-release.** The package works end to end and is tested, but it has not been released yet.
 
-int8audit takes an FP32 ONNX model, a source of calibration images and an evaluation function, and answers
-the deployment question: is the INT8 version of this model usable, and is the difference I see real? Every
-answer is measured as task accuracy on the INT8 graph that ONNX Runtime actually runs.
+int8audit takes an FP32 ONNX model, a source of calibration images and an evaluation metric, and answers the
+deployment question: is the INT8 version of this model usable, and is the difference I see real? Every answer
+is measured as task accuracy on the INT8 graph that ONNX Runtime actually runs, on the CPU.
 
-## Planned functionality
+## What it does
 
 | | Function | Question it answers |
 |---|---|---|
-| F1 | Calibration sweep (MinMax, percentile, entropy with an explicit bin count, calibration set size) | Which calibration rule keeps the accuracy? |
+| F1 | Calibration sweep: MinMax, percentile, entropy with an explicit bin count, calibration set size | Which calibration rule keeps the accuracy? |
 | F2 | Calibration noise floor over repeated calibration draws, and noise-aware comparison of two models | Is an INT8 difference larger than the noise? |
 | F3 | Configuration checks for settings that silently invalidate a comparison | Is my setup comparing what I think it compares? |
-| F4 | Localization: per-tensor SQNR, isolated and accumulated along the network | Where does the network break? |
-| F5 | Deployment cost: model size and CPU latency, timed round robin | How much smaller and faster is it? |
+| F4 | Per-tensor SQNR, isolated and accumulated, computed by ONNX Runtime's `qdq_loss_debug` | Where does the network break? |
+| F5 | Model size and CPU latency, timed round robin | How much smaller and faster is it? |
+
+Measuring task accuracy with a user metric (F1) and per-tensor error (F4) are offered by other tools as well;
+int8audit uses ONNX Runtime's own quantizer and debugging module for them. What it adds is F2 and F3: every
+INT8 result comes with its calibration noise, and comparisons are only called when they exceed it.
+
+## Install
+
+```bash
+pip install -e .            # core: numpy, onnx, onnxruntime, pillow, pyyaml, sympy
+pip install -e .[examples]  # adds torch and torchvision, only to export the example models
+```
+
+## Quickstart (CPU, a few minutes)
+
+```bash
+python scripts/fetch_data.py imagenette --root data
+python scripts/export_torchvision.py --out models --models resnet18,mobilenet_v3_large
+int8audit run --config configs/quickstart.yaml
+```
+
+The report is written to `runs/quickstart/report.md`, next to `results.csv` (one row per calibration draw) and
+`latency.csv`.
+
+## Usage
+
+An audit is described by a YAML file (see `configs/quickstart.yaml`):
+
+| Key | Meaning |
+|---|---|
+| `models` | list of `{name, path}` of FP32 ONNX models with one float32 input |
+| `data` | `{kind: imagefolder, root, preprocess: {resize, crop, interpolation}}` or `{kind: npz, path}` with arrays `x`, `y` |
+| `split` | `{pool_size, seed}`: the calibration pool, disjoint from the evaluation images |
+| `eval_limit` | optional: evaluate on a seeded random subset of this size |
+| `rules` | any of `minmax`, `percentile99.9`, `percentile99.99`, `entropy_default`, `entropy2048` |
+| `n_calib`, `seeds` | calibration set sizes, and the seeds of the repeated calibration draws |
+| `metric` | a registered metric: `top1`, `top1_imagenette`, `retrieval_map`, or your own |
+| `out` | output folder; `latency` sets `threads`, `rounds`, `iters`, `warmup` |
+
+Commands: `check` (configuration findings only), `sweep` (every rule and size, first seed), `noise` (every
+seed), `locate` (per-tensor SQNR), `bench` (latency), `report`, and `run` (check, noise, bench, report).
+Measurements already in `results.csv` for the same model file are skipped; `--overwrite` starts afresh.
+
+## Extending
+
+```python
+import numpy as np
+from int8audit.evaluate import register_metric
+
+@register_metric("top5")
+def top5(outputs: np.ndarray, labels: np.ndarray) -> float:
+    return float(np.mean([y in np.argsort(-o)[:5] for o, y in zip(outputs, labels)]))
+```
 
 ## License
 

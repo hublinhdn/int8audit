@@ -14,11 +14,27 @@ authors = [
   {name = "Vinh Truong Hoang"},
   {name = "Kittikhun Meethongjan"},
 ]
-# Runtime dependencies are pinned at both ends when the package is built (stage G2).
-dependencies = []
+dependencies = [
+  "numpy>=1.26,<3",
+  "onnx>=1.17,<1.22",
+  "onnxruntime>=1.26,<1.27",
+  "pillow>=10,<13",
+  "pyyaml>=6,<7",
+  "sympy>=1.12,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9", "ruff>=0.6,<0.9"]
+examples = ["torch>=2.5,<2.10", "torchvision>=0.20,<0.25"]
+
+[project.scripts]
+int8audit = "int8audit.cli:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "int8audit.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

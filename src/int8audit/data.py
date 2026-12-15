@@ -14,21 +14,30 @@ IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 class Preprocess:
     """Resize the shorter side to `resize`, center-crop to `crop`, scale to [0, 1], normalize.
 
+    With mode="squash" the whole image is resized to crop x crop instead, ignoring the aspect ratio; many
+    retrieval models are trained and evaluated this way.
+
     Returns a float32 array of shape (3, crop, crop), the layout ONNX image models expect.
     """
 
     def __init__(self, resize: int, crop: int, mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225),
-                 interpolation: str = "bilinear"):
+                 interpolation: str = "bilinear", mode: str = "crop"):
+        if mode not in ("crop", "squash"):
+            raise ValueError(f"mode must be 'crop' or 'squash', got {mode!r}")
         if interpolation not in _INTERP:
             raise ValueError(f"interpolation must be one of {sorted(_INTERP)}, got {interpolation!r}")
         if crop > resize:
             raise ValueError(f"crop ({crop}) must not exceed resize ({resize})")
-        self.resize, self.crop, self.interpolation = resize, crop, interpolation
+        self.resize, self.crop, self.interpolation, self.mode = resize, crop, interpolation, mode
         self.mean = np.asarray(mean, np.float32).reshape(3, 1, 1)
         self.std = np.asarray(std, np.float32).reshape(3, 1, 1)
 
     def __call__(self, img: Image.Image) -> np.ndarray:
         img = img.convert("RGB")
+        if self.mode == "squash":
+            img = img.resize((self.crop, self.crop), _INTERP[self.interpolation])
+            x = np.asarray(img, np.float32).transpose(2, 0, 1) / 255.0
+            return ((x - self.mean) / self.std).astype(np.float32)
         w, h = img.size
         scale = self.resize / min(w, h)
         nw, nh = max(self.crop, round(w * scale)), max(self.crop, round(h * scale))

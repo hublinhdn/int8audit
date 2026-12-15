@@ -41,7 +41,8 @@ class Config:
             pre = self.data.get("preprocess", {})
             return ImageFolder(self.resolve(self.data["root"]),
                                Preprocess(pre.get("resize", 256), pre.get("crop", 224),
-                                          interpolation=pre.get("interpolation", "bilinear")))
+                                          interpolation=pre.get("interpolation", "bilinear"),
+                                          mode=pre.get("mode", "crop")))
         raise ValueError(f"data.kind must be 'npz' or 'imagefolder', got {kind!r}")
 
 

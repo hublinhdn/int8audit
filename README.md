@@ -47,7 +47,7 @@ An audit is described by a YAML file (see `configs/quickstart.yaml`):
 | Key | Meaning |
 |---|---|
 | `models` | list of `{name, path}` of FP32 ONNX models with one float32 input |
-| `data` | `{kind: imagefolder, root, preprocess: {resize, crop, interpolation}}` or `{kind: npz, path}` with arrays `x`, `y` |
+| `data` | `{kind: imagefolder, root, preprocess: {resize, crop, interpolation, mode}}` (mode `crop`, the default, or `squash`) or `{kind: npz, path}` with arrays `x`, `y` |
 | `split` | `{pool_size, seed}`: the calibration pool, disjoint from the evaluation images |
 | `eval_limit` | optional: evaluate on a seeded random subset of this size |
 | `rules` | any of `minmax`, `percentile99.9`, `percentile99.99`, `entropy_default`, `entropy2048` |

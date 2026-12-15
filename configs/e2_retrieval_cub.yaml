@@ -7,6 +7,8 @@
 #   int8audit noise --config configs/e2_retrieval_cub.yaml
 #   int8audit locate --config configs/e2_retrieval_cub.yaml
 #   int8audit report --config configs/e2_retrieval_cub.yaml
+# The calibration pool is 1,500 images, so a draw of 256 stays under half of it (int8audit check flags
+# heavily overlapping draws); the other 4,424 images are evaluated.
 # The metric is leave-one-out mAP over the evaluation images (every image queries all the others), which
 # differs from EmbedKD's own gallery/query split, so FP32 values are not comparable to EmbedKD's tables.
 models:
@@ -20,7 +22,7 @@ data:
   kind: imagefolder
   root: ../data/cub200_test
   preprocess: {resize: 224, crop: 224, interpolation: bilinear, mode: squash}
-split: {pool_size: 500, seed: 0}
+split: {pool_size: 1500, seed: 0}
 rules: [minmax, percentile99.99, entropy2048]
 n_calib: [256]
 seeds: [1, 2, 3, 4, 5]

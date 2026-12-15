@@ -35,16 +35,19 @@ def retrieval_map(outputs: np.ndarray, labels: np.ndarray) -> float:
     """Mean average precision of leave-one-out retrieval with cosine similarity.
 
     Every sample queries all the others; a result is relevant when it shares the query's label. Queries
-    with no relevant result are skipped.
+    with no relevant result are skipped. Tied similarities are ordered by a fixed random key, so ties cost
+    the same whatever the order of the dataset (a collapsed model with identical embeddings scores near
+    chance instead of being rewarded for class-sorted indices).
     """
     emb = np.asarray(outputs, np.float64).reshape(len(outputs), -1)
     emb = emb / np.maximum(np.linalg.norm(emb, axis=1, keepdims=True), 1e-12)
     labels = np.asarray(labels)
-    sims = emb @ emb.T
+    sims = np.round(emb @ emb.T, 12)  # treat floating-point noise as a tie
+    tie_key = np.random.default_rng(0).random(len(emb))
     aps = []
     for q in range(len(emb)):
         others = np.delete(np.arange(len(emb)), q)
-        order = others[np.argsort(-sims[q, others], kind="stable")]
+        order = others[np.lexsort((tie_key[others], -sims[q, others]))]
         rel = labels[order] == labels[q]
         if not rel.any():
             continue

@@ -55,3 +55,13 @@ def test_top1_imagenette_restricts_to_ten_classes():
     logits[0, 999] = 9.0  # outside Imagenette: must be ignored
     logits[1, IMAGENETTE_CLASSES[0]] = 1.0
     assert get_metric("top1_imagenette")(logits, np.array([3, 0])) == 1.0
+
+
+def test_retrieval_map_constant_embeddings_score_near_chance_in_any_order():
+    labels_sorted = np.repeat(np.arange(10), 20)  # class-sorted, as ImageFolder returns them
+    emb = np.ones((200, 8), np.float32)  # a collapsed model: every embedding identical
+    shuffled = np.random.default_rng(0).permutation(labels_sorted)
+    a = retrieval_map(emb, labels_sorted)
+    b = retrieval_map(emb, shuffled)
+    assert a < 0.15 and b < 0.15  # chance is about 19/199; index order must not lift the score
+    assert abs(a - b) < 0.02

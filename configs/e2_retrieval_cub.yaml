@@ -1,0 +1,28 @@
+# E2: image retrieval on the CUB-200-2011 test classes (101-200, 5,924 images) with EmbedKD models:
+# the ResNet-50 teacher, a ResNet-18 student trained without distillation, and four ResNet-18 students
+# distilled with the cosine, MSE, KL and RKD objectives (EmbedKD demo D1, seed 42).
+#   python scripts/prepare_cub200.py --cub data/CUB_200_2011 --out data/cub200_test
+#   (export each checkpoint with `embedkd deploy`, see scripts/export_embedkd.sh)
+#   int8audit check --config configs/e2_retrieval_cub.yaml
+#   int8audit noise --config configs/e2_retrieval_cub.yaml
+#   int8audit locate --config configs/e2_retrieval_cub.yaml
+#   int8audit report --config configs/e2_retrieval_cub.yaml
+# The metric is leave-one-out mAP over the evaluation images (every image queries all the others), which
+# differs from EmbedKD's own gallery/query split, so FP32 values are not comparable to EmbedKD's tables.
+models:
+  - {name: teacher_resnet50, path: ../models/embedkd_d1/teacher_resnet50.onnx}
+  - {name: student_no_kd, path: ../models/embedkd_d1/student_no_kd.onnx}
+  - {name: student_cosine, path: ../models/embedkd_d1/student_cosine.onnx}
+  - {name: student_mse, path: ../models/embedkd_d1/student_mse.onnx}
+  - {name: student_kl, path: ../models/embedkd_d1/student_kl.onnx}
+  - {name: student_rkd, path: ../models/embedkd_d1/student_rkd.onnx}
+data:
+  kind: imagefolder
+  root: ../data/cub200_test
+  preprocess: {resize: 224, crop: 224, interpolation: bilinear, mode: squash}
+split: {pool_size: 500, seed: 0}
+rules: [minmax, percentile99.99, entropy2048]
+n_calib: [256]
+seeds: [1, 2, 3, 4, 5]
+metric: retrieval_map
+out: ../runs/e2

@@ -1,0 +1,23 @@
+# E1: three ImageNet classifiers on ImageNetV2 (matched frequency, 10,000 images), CPU only.
+#   python scripts/fetch_data.py imagenetv2 --root data
+#   python scripts/export_torchvision.py --out models --models resnet18,mobilenet_v3_large,efficientnet_b0
+#   int8audit check --config configs/e1_classification.yaml
+#   int8audit noise --config configs/e1_classification.yaml
+#   int8audit report --config configs/e1_classification.yaml
+# One preprocessing is used for all three models (resize 256, center crop 224, bilinear). It is the
+# ResNet-18 recipe; the other two models were trained with slightly different resize settings, which
+# shifts their FP32 accuracy a little but applies equally to FP32 and INT8.
+models:
+  - {name: resnet18, path: ../models/resnet18.onnx}
+  - {name: mobilenet_v3_large, path: ../models/mobilenet_v3_large.onnx}
+  - {name: efficientnet_b0, path: ../models/efficientnet_b0.onnx}
+data:
+  kind: imagefolder
+  root: ../data/imagenetv2-matched-frequency-format-val
+  preprocess: {resize: 256, crop: 224, interpolation: bilinear}
+split: {pool_size: 2000, seed: 0}
+rules: [minmax, percentile99.9, percentile99.99, entropy_default, entropy2048]
+n_calib: [64, 256]
+seeds: [1, 2, 3, 4, 5]
+metric: top1
+out: ../runs/e1

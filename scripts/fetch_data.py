@@ -3,7 +3,8 @@
     python scripts/fetch_data.py imagenette --root data
     python scripts/fetch_data.py imagenetv2 --root data
 
-Each archive is checked before extraction: no absolute paths and no '..' components.
+Each archive is checked before extraction: no absolute paths, no '..' components, no links,
+and extraction uses Python's "data" filter.
 """
 import argparse
 import hashlib
@@ -28,7 +29,8 @@ def safe_extract(archive: Path, dest: Path) -> None:
                 raise ValueError(f"refusing to extract unsafe path {m.name!r}")
             if m.issym() or m.islnk():
                 raise ValueError(f"refusing to extract link {m.name!r}")
-        tar.extractall(dest)
+        # the "data" filter also refuses device files and permission tricks; Python 3.12 and later
+        tar.extractall(dest, filter="data")
 
 
 def main():

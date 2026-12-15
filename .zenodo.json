@@ -1,0 +1,28 @@
+{
+  "title": "int8audit: task-level auditing of 8-bit post-training quantization of ONNX models",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Do Nhat, Linh",
+      "affiliation": "Ho Chi Minh City Open University; Ho Chi Minh University of Banking",
+      "orcid": "0009-0003-0028-8200"
+    },
+    {
+      "name": "Truong Hoang, Vinh",
+      "affiliation": "Ho Chi Minh City Open University",
+      "orcid": "0000-0002-3464-3894"
+    },
+    {
+      "name": "Meethongjan, Kittikhun",
+      "affiliation": "Suan Sunandha Rajabhat University",
+      "orcid": "0000-0001-9055-694X"
+    }
+  ],
+  "keywords": [
+    "post-training quantization",
+    "ONNX Runtime",
+    "calibration",
+    "edge deployment"
+  ]
+}

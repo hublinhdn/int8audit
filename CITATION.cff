@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "int8audit: task-level auditing of 8-bit post-training quantization of ONNX models"
+version: 0.0.1.dev0
+license: MIT
+repository-code: "https://github.com/hublinhdn/int8audit"
+keywords:
+  - post-training quantization
+  - ONNX Runtime
+  - calibration
+  - edge deployment
+authors:
+  - given-names: "Linh"
+    family-names: "Do Nhat"
+    affiliation: "Faculty of Information Technology, Ho Chi Minh City Open University, Ho Chi Minh City, Vietnam; Faculty of Data Science in Business, Ho Chi Minh University of Banking, Ho Chi Minh City, Vietnam"
+    email: "linhdn@hub.edu.vn"
+    orcid: "https://orcid.org/0009-0003-0028-8200"
+  - given-names: "Vinh"
+    family-names: "Truong Hoang"
+    affiliation: "Faculty of Information Technology, Ho Chi Minh City Open University, Ho Chi Minh City, Vietnam"
+    email: "vinh.th@ou.edu.vn"
+    orcid: "https://orcid.org/0000-0002-3464-3894"
+  - given-names: "Kittikhun"
+    family-names: "Meethongjan"
+    affiliation: "Department of Applied Science, Faculty of Science and Technology, Suan Sunandha Rajabhat University, Bangkok, Thailand"
+    email: "kittikhun.me@ssru.ac.th"
+    orcid: "https://orcid.org/0000-0001-9055-694X"

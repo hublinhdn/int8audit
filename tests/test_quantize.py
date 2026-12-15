@@ -69,3 +69,11 @@ def test_input_spec_rejects_two_inputs(tmp_path):
 def test_input_spec_reads_name_and_shape(tiny_model):
     name, shape = input_spec(tiny_model)
     assert name == "input" and shape[1:] == [3, 16, 16]
+
+
+@pytest.mark.parametrize("rule", ["percentile99.99", "entropy2048", "entropy_default"])
+def test_histogram_rules_at_size_not_multiple_of_16(tiny_model, tiny_data, tmp_path, rule):
+    x, y = tiny_data
+    reader = SampleReader(ArrayDataset(x, y), np.arange(40), "input")
+    out = quantize(tiny_model, tmp_path / "q.onnx", reader, RULES[rule])
+    assert scales(out)

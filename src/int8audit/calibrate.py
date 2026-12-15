@@ -1,6 +1,8 @@
 """Seeded calibration draws and the data reader that ONNX Runtime's static quantizer consumes."""
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from onnxruntime.quantization import CalibrationDataReader
 
@@ -34,7 +36,9 @@ class SampleReader(CalibrationDataReader):
         self.dataset = dataset
         self.indices = np.asarray(indices)
         self.input_name = input_name
-        self.batch = batch
+        # ONNX Runtime's histogram calibrators (percentile, entropy) stack every batch into one array, so all
+        # batches must have the same size: use the largest size up to `batch` that divides the sample count.
+        self.batch = math.gcd(len(self.indices), batch) or batch
         self._pos = 0
 
     def get_next(self):

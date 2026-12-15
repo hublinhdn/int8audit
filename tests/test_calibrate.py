@@ -30,6 +30,6 @@ def test_sample_reader_batches_and_rewinds():
     sizes = []
     while (b := r.get_next()) is not None:
         sizes.append(b["input"].shape[0])
-    assert sizes == [16, 16, 8]
+    assert sizes == [8, 8, 8, 8, 8]  # equal batches: histogram calibrators stack them into one array
     r.rewind()
     assert np.array_equal(r.get_next()["input"][0], ds[0][0])

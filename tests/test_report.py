@@ -1,0 +1,40 @@
+import hashlib
+
+from int8audit.audit_config import Finding
+from int8audit.bench import Latency
+from int8audit.noise import Comparison, NoiseResult
+from int8audit.provenance import ResultsTable, environment, fingerprint
+from int8audit.report import write_report
+
+
+def test_fingerprint_sha256(tmp_path):
+    p = tmp_path / "f.bin"
+    p.write_bytes(b"int8audit")
+    fp = fingerprint(p)
+    assert fp["sha256"] == hashlib.sha256(b"int8audit").hexdigest() and fp["size"] == 9
+
+
+def test_environment_has_versions():
+    env = environment()
+    assert {"python", "numpy", "onnx", "onnxruntime", "machine"} <= set(env)
+
+
+def test_results_table_done_keys(tmp_path):
+    t = ResultsTable(tmp_path / "results.csv")
+    t.append(model="m", rule="minmax", n_calib=256, seed=1, metric="top1", value=0.5, status="ok", message="",
+             model_sha256="x")
+    t.append(model="m", rule="minmax", n_calib=256, seed=2, metric="top1", value=0.6, status="ok", message="",
+             model_sha256="x")
+    assert t.done_keys() == {("m", "minmax", 256, 1), ("m", "minmax", 256, 2)}
+
+
+def test_write_report_sections(tmp_path):
+    res = [NoiseResult("m", "minmax", 256, [1, 2], [0.5, 0.6], {})]
+    comps = [("m minmax", "m percentile99.99", Comparison(0.01, 0.02, "within noise", True))]
+    finds = [Finding("ENTROPY_SINGLE_THRESHOLD", "warning", "entropy equals minmax")]
+    lats = {"m.onnx": Latency(1.0, 1.5, [1.0, 1.1])}
+    path = write_report(tmp_path, res, comps, finds, lats, environment())
+    text = path.read_text()
+    for h in ["## Environment", "## Results", "## Comparisons", "## Configuration findings", "## Latency"]:
+        assert h in text
+    assert "ENTROPY_SINGLE_THRESHOLD" in text and "within noise" in text

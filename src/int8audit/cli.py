@@ -8,6 +8,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
+
 from .audit_config import check_comparison, check_overlap, check_rule
 from .bench import Latency, latency_round_robin
 from .calibrate import SampleReader, batch_for, draw, split_pool
@@ -23,6 +25,10 @@ from .report import write_report
 def _setup(cfg: Config):
     ds = cfg.dataset()
     calib, ev_idx = split_pool(len(ds), int(cfg.split["pool_size"]), int(cfg.split.get("seed", 0)))
+    if cfg.eval_limit and int(cfg.eval_limit) < len(ev_idx):
+        # a seeded random subset: the indices are sorted, so a prefix would cover only the first classes
+        rng = np.random.default_rng(int(cfg.split.get("seed", 0)) + 1)
+        ev_idx = np.sort(rng.choice(ev_idx, int(cfg.eval_limit), replace=False))
     return ds, calib, Evaluator(ds, ev_idx, cfg.metric)
 
 

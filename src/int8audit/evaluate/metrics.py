@@ -51,3 +51,15 @@ def retrieval_map(outputs: np.ndarray, labels: np.ndarray) -> float:
         hits = np.cumsum(rel)
         aps.append(float(np.mean(hits[rel] / (np.flatnonzero(rel) + 1))))
     return float(np.mean(aps)) if aps else float("nan")
+
+
+# ImageNet-1k indices of the ten Imagenette classes, in the sorted order of their WordNet folder names
+# (n01440764 ... n03888605), which is the label order ImageFolder assigns.
+IMAGENETTE_CLASSES = [0, 217, 482, 491, 497, 566, 569, 571, 574, 701]
+
+
+@register_metric("top1_imagenette")
+def top1_imagenette(outputs: np.ndarray, labels: np.ndarray) -> float:
+    """Top 1 of an ImageNet-1k classifier on Imagenette, choosing only among the ten Imagenette classes."""
+    sub = np.asarray(outputs)[:, IMAGENETTE_CLASSES]
+    return float(np.mean(sub.argmax(1) == np.asarray(labels)))

@@ -45,3 +45,13 @@ def test_evaluator_fixed_batch(tiny_model_fixed_batch, tiny_data):
     x, y = tiny_data
     ev = Evaluator(ArrayDataset(x, y), np.arange(50), "top1", batch=64)
     assert ev(tiny_model_fixed_batch) == 1.0
+
+
+def test_top1_imagenette_restricts_to_ten_classes():
+    from int8audit.evaluate.metrics import IMAGENETTE_CLASSES
+
+    logits = np.zeros((2, 1000), np.float32)
+    logits[0, IMAGENETTE_CLASSES[3]] = 5.0
+    logits[0, 999] = 9.0  # outside Imagenette: must be ignored
+    logits[1, IMAGENETTE_CLASSES[0]] = 1.0
+    assert get_metric("top1_imagenette")(logits, np.array([3, 0])) == 1.0

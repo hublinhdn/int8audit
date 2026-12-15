@@ -11,7 +11,7 @@ from .data import ArrayDataset, ImageFolder, Preprocess
 from .quantize import RULES
 
 _REQUIRED = {"models", "data", "split", "rules", "n_calib", "seeds", "metric", "out"}
-_OPTIONAL = {"latency"}
+_OPTIONAL = {"latency", "eval_limit"}
 
 
 @dataclass
@@ -25,6 +25,7 @@ class Config:
     metric: str
     out: Path
     latency: dict = field(default_factory=dict)
+    eval_limit: int | None = None
     base: Path = Path(".")
 
     def resolve(self, p) -> Path:
@@ -61,6 +62,7 @@ def load_config(path) -> Config:
             raise ValueError(f"each model needs exactly 'name' and 'path', got {sorted(m)}")
     cfg = Config(models=raw["models"], data=raw["data"], split=raw["split"], rules=list(raw["rules"]),
                  n_calib=[int(n) for n in raw["n_calib"]], seeds=[int(s) for s in raw["seeds"]],
-                 metric=raw["metric"], out=Path(raw["out"]), latency=raw.get("latency", {}), base=path.parent)
+                 metric=raw["metric"], out=Path(raw["out"]), latency=raw.get("latency", {}),
+                 eval_limit=raw.get("eval_limit"), base=path.parent)
     cfg.out = cfg.resolve(cfg.out)
     return cfg

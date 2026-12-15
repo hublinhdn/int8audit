@@ -1,0 +1,19 @@
+# Quickstart: two ImageNet classifiers on Imagenette, CPU only.
+#   python scripts/fetch_data.py imagenette --root data
+#   python scripts/export_torchvision.py --out models --models resnet18,mobilenet_v3_large
+#   int8audit run --config configs/quickstart.yaml
+models:
+  - {name: resnet18, path: ../models/resnet18.onnx}
+  - {name: mobilenet_v3_large, path: ../models/mobilenet_v3_large.onnx}
+data:
+  kind: imagefolder
+  root: ../data/imagenette2-160/val
+  preprocess: {resize: 224, crop: 224, interpolation: bilinear}
+split: {pool_size: 500, seed: 0}
+eval_limit: 1000
+rules: [minmax, percentile99.99, entropy_default]
+n_calib: [64]
+seeds: [1, 2, 3]
+metric: top1_imagenette
+out: ../runs/quickstart
+latency: {threads: 1, rounds: 3, iters: 50, warmup: 10}

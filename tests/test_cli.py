@@ -67,3 +67,23 @@ def test_changed_model_file_is_measured_again(tmp_path, tiny_model, tiny_model_f
     main(["report", "--config", str(cfg)])
     report = (tmp_path / "out" / "report.md").read_text()
     assert "| tiny | minmax | 32 | 1 |" in report  # only the current file's single draw is reported
+
+
+def test_eval_limit_caps_the_evaluation_set(tmp_path, tiny_model, tiny_data):
+    from int8audit.cli import _setup
+
+    cfg = load_config(_config(tmp_path, tiny_model, tiny_data, eval_limit=20))
+    _, calib, evaluator = _setup(cfg)
+    assert len(evaluator.indices) == 20 and len(calib) == 100
+
+
+def test_eval_limit_is_a_random_subset_not_a_prefix(tmp_path, tiny_model, tiny_data):
+    from int8audit.calibrate import split_pool
+    from int8audit.cli import _setup
+
+    cfg = load_config(_config(tmp_path, tiny_model, tiny_data, eval_limit=20))
+    _, _, evaluator = _setup(cfg)
+    _, full_eval = split_pool(200, 100, 0)
+    assert set(evaluator.indices) <= set(full_eval)
+    # a sorted prefix would cover only the first classes
+    assert list(evaluator.indices) != list(full_eval[:20])

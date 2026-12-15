@@ -6,7 +6,7 @@ import statistics
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .calibrate import SampleReader, draw
+from .calibrate import SampleReader, batch_for, draw
 from .quantize import Rule, input_spec, quantize
 
 
@@ -55,13 +55,13 @@ def measure(model_path, calib_dataset, calib_pool, evaluator, rule: Rule, n_cali
     from `calib_pool` (indices into `calib_dataset`), and score every INT8 model with `evaluator`."""
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
-    name, _ = input_spec(model_path)
+    name, shape = input_spec(model_path)
     ok_seeds, values, failures = [], [], {}
     for seed in seeds:
         out = workdir / f"{Path(model_path).stem}_{rule.name}_n{n_calib}_s{seed}.onnx"
         try:
             idx = [calib_pool[i] for i in draw(len(calib_pool), n_calib, seed)]
-            quantize(model_path, out, SampleReader(calib_dataset, idx, name), rule)
+            quantize(model_path, out, SampleReader(calib_dataset, idx, name, batch_for(shape)), rule)
             values.append(evaluator(out))
             ok_seeds.append(seed)
         except Exception as exc:  # one failed draw must not lose the others

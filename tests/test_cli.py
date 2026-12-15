@@ -55,3 +55,15 @@ def test_unknown_key_is_named(tmp_path, tiny_model, tiny_data):
 def test_unknown_rule_is_named(tmp_path, tiny_model, tiny_data):
     with pytest.raises(ValueError, match="nope"):
         load_config(_config(tmp_path, tiny_model, tiny_data, rules=["nope"]))
+
+
+def test_changed_model_file_is_measured_again(tmp_path, tiny_model, tiny_model_fixed_batch, tiny_data):
+    cfg = _config(tmp_path, tiny_model, tiny_data, rules=["minmax"], seeds=[1])
+    main(["noise", "--config", str(cfg)])
+    tiny_model.write_bytes(tiny_model_fixed_batch.read_bytes())  # same path, different file
+    main(["noise", "--config", str(cfg)])
+    rows = list(csv.DictReader(open(tmp_path / "out" / "results.csv")))
+    assert len(rows) == 4 and len({r["model_sha256"] for r in rows}) == 2
+    main(["report", "--config", str(cfg)])
+    report = (tmp_path / "out" / "report.md").read_text()
+    assert "| tiny | minmax | 32 | 1 |" in report  # only the current file's single draw is reported

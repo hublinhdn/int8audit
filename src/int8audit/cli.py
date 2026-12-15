@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .audit_config import check_comparison, check_overlap, check_rule
 from .bench import Latency, latency_round_robin
-from .calibrate import SampleReader, draw, split_pool
+from .calibrate import SampleReader, batch_for, draw, split_pool
 from .config import Config, load_config
 from .evaluate import Evaluator
 from .locate import tensor_errors
@@ -26,17 +26,18 @@ def _setup(cfg: Config):
     return ds, calib, Evaluator(ds, ev_idx, cfg.metric)
 
 
-def _int8_path(cfg, model, rule, n, seed) -> Path:
-    return cfg.out / "models" / f"{model}_{rule}_n{n}_s{seed}.onnx"
+def _int8_path(cfg, model, rule, n, seed, sha) -> Path:
+    return cfg.out / "models" / f"{model}_{sha[:12]}_{rule}_n{n}_s{seed}.onnx"
 
 
 def _quantize_one(cfg, ds, calib, model, rule, n, seed) -> Path:
-    out = _int8_path(cfg, model["name"], rule, n, seed)
+    sha = fingerprint(cfg.resolve(model["path"]))["sha256"]
+    out = _int8_path(cfg, model["name"], rule, n, seed, sha)
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists():
-        name, _ = input_spec(cfg.resolve(model["path"]))
+        name, shape = input_spec(cfg.resolve(model["path"]))
         idx = [calib[i] for i in draw(len(calib), n, seed)]
-        quantize(cfg.resolve(model["path"]), out, SampleReader(ds, idx, name), RULES[rule])
+        quantize(cfg.resolve(model["path"]), out, SampleReader(ds, idx, name, batch_for(shape)), RULES[rule])
     return out
 
 
@@ -54,10 +55,10 @@ def cmd_check(cfg: Config) -> int:
 def cmd_noise(cfg: Config, seeds=None) -> int:
     ds, calib, evaluator = _setup(cfg)
     table = ResultsTable(cfg.out / "results.csv")
-    done = table.done_keys()
     for model in cfg.models:
         path = cfg.resolve(model["path"])
         sha = fingerprint(path)["sha256"]
+        done = table.done_keys(sha)
         if (model["name"], "fp32", 0, 0) not in done:
             table.append(model=model["name"], rule="fp32", n_calib=0, seed=0, metric=cfg.metric,
                          value=evaluator(path), status="ok", message="", model_sha256=sha)
@@ -79,8 +80,9 @@ def cmd_locate(cfg: Config) -> int:
     for model, rule, n in itertools.product(cfg.models, cfg.rules, cfg.n_calib):
         seed = cfg.seeds[0]
         q = _quantize_one(cfg, ds, calib, model, rule, n, seed)
-        name, _ = input_spec(q)
-        errs = tensor_errors(cfg.resolve(model["path"]), q, SampleReader(ds, calib[:32], name))
+        name, shape = input_spec(q)
+        reader = SampleReader(ds, calib[:32], name, batch_for(shape))
+        errs = tensor_errors(cfg.resolve(model["path"]), q, reader)
         out = cfg.out / f"locate_{model['name']}_{rule}_n{n}.csv"
         with open(out, "w", newline="") as f:
             w = csv.writer(f)
@@ -112,9 +114,10 @@ def cmd_bench(cfg: Config) -> int:
 
 
 def _load_results(cfg) -> list[NoiseResult]:
+    current = {m["name"]: fingerprint(cfg.resolve(m["path"]))["sha256"] for m in cfg.models}
     groups = defaultdict(lambda: ([], [], {}))
     for r in ResultsTable(cfg.out / "results.csv").rows():
-        if r["rule"] == "fp32":
+        if r["rule"] == "fp32" or r["model_sha256"] != current.get(r["model"]):
             continue
         seeds, values, failures = groups[(r["model"], r["rule"], int(r["n_calib"]))]
         if r["status"] == "ok":

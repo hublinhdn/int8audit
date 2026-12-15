@@ -22,6 +22,11 @@ def split_pool(n_items: int, pool_size: int, seed: int) -> tuple[np.ndarray, np.
     return np.sort(perm[:pool_size]), np.sort(perm[pool_size:])
 
 
+def batch_for(shape, default: int = 16) -> int:
+    """Calibration batch size for a model input shape: 1 when the batch dimension is fixed to 1."""
+    return 1 if shape and shape[0] == 1 else default
+
+
 class SampleReader(CalibrationDataReader):
     """Feed dataset[indices] to the calibrator in batches of `batch` under the model's input name."""
 

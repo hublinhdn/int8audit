@@ -52,3 +52,12 @@ def test_measure_records_failures_and_continues(tiny_model, tiny_data, tmp_path)
     r = measure(tiny_model, ds, np.arange(100), ev, Rule("bad", "bogus"), n_calib=32, seeds=(1, 2, 3),
                 workdir=tmp_path)
     assert r.values == [] and sorted(r.failures) == [1, 2, 3]
+
+
+def test_measure_fixed_batch_model(tiny_model_fixed_batch, tiny_data, tmp_path):
+    x, y = tiny_data
+    ds = ArrayDataset(x, y)
+    ev = Evaluator(ds, np.arange(100, 130), "top1")
+    r = measure(tiny_model_fixed_batch, ds, np.arange(100), ev, RULES["minmax"], n_calib=8, seeds=(1,),
+                workdir=tmp_path)
+    assert not r.failures and len(r.values) == 1

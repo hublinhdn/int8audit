@@ -55,5 +55,7 @@ class ResultsTable:
         with open(self.path, newline="") as f:
             return list(csv.DictReader(f))
 
-    def done_keys(self) -> set[tuple[str, str, int, int]]:
-        return {(r["model"], r["rule"], int(r["n_calib"]), int(r["seed"])) for r in self.rows()}
+    def done_keys(self, model_sha256: str | None = None) -> set[tuple[str, str, int, int]]:
+        """Keys already measured; with `model_sha256`, only rows measured on that exact model file."""
+        return {(r["model"], r["rule"], int(r["n_calib"]), int(r["seed"])) for r in self.rows()
+                if model_sha256 is None or r["model_sha256"] == model_sha256}

@@ -1,0 +1,20 @@
+# E3: deployment cost of the E1 models on a desktop CPU (size and single-thread latency, timed round robin).
+# Run on an otherwise idle machine; the accuracy commands do not need one, this one does.
+#   int8audit bench --config configs/e3_latency.yaml
+#   int8audit report --config configs/e3_latency.yaml
+# Latency does not depend on the calibration rule (the graph is the same), so one rule and one draw are timed.
+models:
+  - {name: resnet18, path: ../models/resnet18.onnx}
+  - {name: mobilenet_v3_large, path: ../models/mobilenet_v3_large.onnx}
+  - {name: efficientnet_b0, path: ../models/efficientnet_b0.onnx}
+data:
+  kind: imagefolder
+  root: ../data/imagenetv2-matched-frequency-format-val
+  preprocess: {resize: 256, crop: 224, interpolation: bilinear}
+split: {pool_size: 2000, seed: 0}
+rules: [percentile99.99]
+n_calib: [256]
+seeds: [1]
+metric: top1
+latency: {threads: 1, warmup: 30, iters: 200, rounds: 5}
+out: ../runs/e3

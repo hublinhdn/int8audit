@@ -1,0 +1,23 @@
+# E4: training-free repair of the two models that lose most under Min-Max in E1, compared with changing the
+# calibration rule. Same data, split and draws as E1.
+#   int8audit noise  --config configs/e4_repair.yaml     # the plain rules, for the comparison
+#   int8audit repair --config configs/e4_repair.yaml     # the ladder on the first rule (minmax)
+#   int8audit bench  --config configs/e4_repair.yaml     # idle machine only: latency of every hybrid
+#   int8audit report --config configs/e4_repair.yaml
+# configs/e4_repair_random.yaml runs the same ladder with a random tensor order, to show whether the SQNR
+# ranking matters.
+models:
+  - {name: efficientnet_b0, path: ../models/efficientnet_b0.onnx}
+  - {name: mobilenet_v3_large, path: ../models/mobilenet_v3_large.onnx}
+data:
+  kind: imagefolder
+  root: ../data/imagenetv2-matched-frequency-format-val
+  preprocess: {resize: 256, crop: 224, interpolation: bilinear}
+split: {pool_size: 2000, seed: 0}
+rules: [minmax, percentile99.99]
+n_calib: [256]
+seeds: [1, 2, 3, 4, 5]
+metric: top1
+repair: {threshold: 0.01, steps: [1, 2, 4, 8, 16, 32, 64, 128, all], rank_by: qdq, locate_images: 32}
+latency: {threads: 1, warmup: 30, iters: 200, rounds: 5}
+out: ../runs/e4

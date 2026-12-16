@@ -114,6 +114,7 @@ def test_repair_without_repair_block_is_an_error(tmp_path, tiny_model, tiny_data
     ({"threshold": 0.01, "rank_by": "best"}, "rank_by"),
     ({"threshold": 0.01, "steps": [0]}, "positive"),
     ({"threshold": 0.01, "budget": 3}, "unknown repair key"),
+    ({"threshold": 0.01, "fold_weights": "yes"}, "fold_weights must be true or false"),
 ])
 def test_bad_repair_block_is_named(tmp_path, tiny_model, tiny_data, block, match):
     with pytest.raises(ValueError, match=match):
@@ -203,3 +204,49 @@ def test_bench_times_the_repair_starting_point(tmp_path, tiny_model, tiny_data):
     main(["bench", "--config", str(cfg)])
     labels = [r["label"] for r in csv.DictReader(open(tmp_path / "out" / "latency.csv"))]
     assert any(lab.startswith("tiny INT8 minmax+keep0 ") for lab in labels)
+
+
+def test_ranking_says_which_tensors_were_measured_after_their_relu(tmp_path, tiny_model, tiny_data):
+    main(["repair", "--config", str(_repair_config(tmp_path, tiny_model, tiny_data))])
+    plan = json.loads((tmp_path / "out" / "repair_tiny.json").read_text())
+    after = {t["tensor"]: t["measured_after"] for t in plan["ranking"]}
+    assert after["c1"] == "Relu" and after["c2"] == "Relu" and after["r1"] == ""
+
+
+def test_a_new_sqnr_measurement_gets_a_new_ranking(tmp_path, tiny_model, tiny_data, monkeypatch):
+    import int8audit.cli as cli
+    import int8audit.locate as locate
+    cfg = load_config(_repair_config(tmp_path, tiny_model, tiny_data))
+    before = cli._repair_signature(cfg)
+    monkeypatch.setattr(locate, "MEASURE_VERSION", locate.MEASURE_VERSION + 1)
+    assert cli._repair_signature(cfg) != before
+
+
+def _dq_count(path):
+    import onnx
+    return sum(n.op_type == "DequantizeLinear" for n in onnx.load(str(path)).graph.node)
+
+
+def test_hybrids_store_the_weights_of_their_fp32_nodes_in_fp32(tmp_path, tiny_model, tiny_data):
+    main(["repair", "--config", str(_repair_config(tmp_path, tiny_model, tiny_data))])
+    n_act = len(json.loads((tmp_path / "out" / "repair_tiny.json").read_text())["ranking"])
+    full = next((tmp_path / "out" / "models").glob(f"*_keep{n_act}.onnx"))
+    assert _dq_count(full) == 0  # no activation pair is left, and every weight was folded
+
+
+def test_fold_weights_false_keeps_int8_weights_and_measures_separately(tmp_path, tiny_model, tiny_data):
+    main(["repair", "--config", str(_repair_config(tmp_path, tiny_model, tiny_data))])
+    n = len(_rows(tmp_path))
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data, repair={**REPAIR, "fold_weights": False})
+    main(["repair", "--config", str(cfg)])
+    assert len(_rows(tmp_path)) > n  # a different hybrid, so different rows
+    n_act = len(json.loads((tmp_path / "out" / "repair_tiny.json").read_text())["ranking"])
+    unfolded = [p for p in (tmp_path / "out" / "models").glob(f"*_keep{n_act}.onnx") if _dq_count(p) > 0]
+    assert len(unfolded) == 2  # one per seed
+
+
+def test_locate_csv_has_the_measured_after_column(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data)
+    assert main(["locate", "--config", str(cfg)]) == 0
+    rows = list(csv.DictReader(open(tmp_path / "out" / "locate_tiny_minmax_n32.csv")))
+    assert rows and "measured_after" in rows[0]

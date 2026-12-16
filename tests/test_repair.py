@@ -157,3 +157,48 @@ def test_keep_fp32_accepts_the_name_of_a_quantized_graph_output(tiny_int8, tmp_p
     assert keep_fp32(tiny_int8, ["logits"], out) == 1
     assert not [n for n in onnx.load(str(out)).graph.node if n.op_type == "QuantizeLinear"
                 and n.input[0].startswith("logits")]
+
+
+def _weight_dq_readers(path):
+    """Compute nodes whose weight or bias is a DequantizeLinear of an initializer."""
+    g = onnx.load(str(path)).graph
+    inits = {i.name for i in g.initializer}
+    dq = {n.output[0] for n in g.node if n.op_type == "DequantizeLinear" and n.input[0] in inits}
+    return [n.name for n in g.node if n.op_type in ("Conv", "Gemm", "MatMul") and set(n.input[1:]) & dq]
+
+
+def test_fold_turns_every_weight_of_an_all_fp32_hybrid_into_fp32(tiny_int8, tiny_data, tmp_path):
+    """With every activation kept in FP32, ONNX Runtime can fuse nothing into an integer kernel, so each weight
+    would be dequantized on every run and its Conv denied the fast FP32 path; folding stores it in FP32."""
+    from int8audit.repair import fold_unfused_weights
+    x, _ = tiny_data
+    hybrid = tmp_path / "h.onnx"
+    keep_fp32(tiny_int8, quantized_activations(tiny_int8), hybrid)
+    assert _weight_dq_readers(hybrid)
+    out = tmp_path / "f.onnx"
+    n = fold_unfused_weights(hybrid, out)
+    assert n == 6  # weight and bias of three compute nodes
+    assert _weight_dq_readers(out) == []
+    onnx.checker.check_model(onnx.load(str(out)))
+    np.testing.assert_allclose(_run(out, x[:40]), _run(hybrid, x[:40]), rtol=1e-5, atol=1e-5)
+
+
+def test_fold_leaves_the_integer_kernels_alone(tiny_int8, tmp_path):
+    """A node ONNX Runtime still fuses into an integer kernel keeps its INT8 weight: nothing to fold."""
+    from int8audit.repair import fold_unfused_weights
+    out = tmp_path / "f.onnx"
+    assert fold_unfused_weights(tiny_int8, out) == 0
+    assert _weight_dq_readers(out) == _weight_dq_readers(tiny_int8)
+
+
+def test_fold_of_a_partial_hybrid_folds_only_the_nodes_that_lost_their_qdq(tiny_int8, tiny_data, tmp_path):
+    from int8audit.repair import fold_unfused_weights
+    x, _ = tiny_data
+    acts = quantized_activations(tiny_int8)
+    hybrid = tmp_path / "h.onnx"
+    keep_fp32(tiny_int8, [acts[0]], hybrid)  # the graph input: the first Conv loses its integer kernel
+    out = tmp_path / "f.onnx"
+    n = fold_unfused_weights(hybrid, out)
+    assert 0 < n < 6
+    assert len(_weight_dq_readers(out)) == len(_weight_dq_readers(hybrid)) - 1
+    np.testing.assert_allclose(_run(out, x[:40]), _run(hybrid, x[:40]), rtol=1e-5, atol=1e-5)

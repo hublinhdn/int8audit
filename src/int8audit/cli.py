@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 
+from . import locate as _locate
 from .audit_config import check_comparison, check_overlap, check_pool, check_rule
 from .bench import Latency, latency_round_robin, size_mb
 from .calibrate import SampleReader, batch_for, draw, split_pool
@@ -24,7 +25,7 @@ from .locate import tensor_errors
 from .noise import NoiseResult, compare
 from .provenance import ResultsTable, environment, fingerprint
 from .quantize import RULES, input_spec, quantize
-from .repair import choose, keep_fp32, ladder, quantized_activations, quantized_name, rank_tensors
+from .repair import choose, fold_unfused_weights, keep_fp32, ladder, quantized_activations, quantized_name, rank_tensors
 from .report import write_report
 
 MEASURING = {"sweep", "noise", "locate", "repair", "bench", "run"}
@@ -138,8 +139,9 @@ def cmd_locate(cfg: Config) -> int:
         out = cfg.out / f"locate_{model['name']}_{rule}_n{n}.csv"
         with open(out, "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["tensor", "qdq_sqnr_db", "xmodel_sqnr_db"])
-            w.writerows([e.name, f"{e.qdq_sqnr_db:.3f}", f"{e.xmodel_sqnr_db:.3f}"] for e in errs)
+            w.writerow(["tensor", "qdq_sqnr_db", "xmodel_sqnr_db", "measured_after"])
+            w.writerows([e.name, f"{e.qdq_sqnr_db:.3f}", f"{e.xmodel_sqnr_db:.3f}", e.measured_after]
+                        for e in errs)
         print(f"wrote {out}")
     return 0
 
@@ -149,13 +151,16 @@ def _repair_label(rule: str, k: int) -> str:
 
 
 def _repair_signature(cfg: Config) -> str:
-    """Signature of repair rows: everything that changes which tensors are kept (the ranking settings, and the
-    rule, calibration size and first seed of the INT8 model the ranking is measured on), not the threshold or
-    the steps."""
+    """Signature of repair rows: everything that changes which tensors are kept (the ranking settings, how the
+    error is measured, and the rule, calibration size and first seed of the INT8 model the ranking is measured
+    on) or what a hybrid file holds (whether its FP32 nodes store FP32 weights); not the threshold or the
+    steps."""
     r = cfg.repair
-    return _signature(cfg, cfg.rules[0], {"repair": {k: r[k] for k in ("rank_by", "locate_images", "seed")},
+    return _signature(cfg, cfg.rules[0], {"repair": {k: r[k] for k in ("rank_by", "locate_images", "seed",
+                                                                       "fold_weights")},
                                           "ranked_on": [cfg.n_calib[0], cfg.seeds[0]],
-                                          "keep_removable_activations": True})
+                                          "keep_removable_activations": True,
+                                          "measure": _locate.MEASURE_VERSION})
 
 
 def _hybrid_path(base: Path, rsig: str, k: int) -> Path:
@@ -188,7 +193,8 @@ def _repair_plan(cfg, ds, calib, evaluator, model, sha, rsig) -> dict:
     plan = {"model": model["name"], "model_sha256": sha, "repair_signature": rsig, "rule": rule, "n_calib": n,
             "rank_by": r["rank_by"], "locate_images": len(idx), "seed": r["seed"],
             "ranking": [{"tensor": t, "qdq_sqnr_db": by_name[t].qdq_sqnr_db,
-                         "xmodel_sqnr_db": by_name[t].xmodel_sqnr_db} for t in order]}
+                         "xmodel_sqnr_db": by_name[t].xmodel_sqnr_db,
+                         "measured_after": by_name[t].measured_after} for t in order]}
     path.write_text(json.dumps(plan, indent=1, default=float))
     return plan
 
@@ -223,6 +229,8 @@ def cmd_repair(cfg: Config) -> int:
                         tmp = target.with_suffix(".partial.onnx")
                         try:
                             keep_fp32(base, tensors[:k], tmp)
+                            if cfg.repair["fold_weights"]:
+                                fold_unfused_weights(tmp, tmp)
                             os.replace(tmp, target)
                         finally:
                             tmp.unlink(missing_ok=True)

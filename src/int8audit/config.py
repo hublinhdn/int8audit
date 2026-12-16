@@ -13,8 +13,9 @@ from .repair import RANK_BY, ladder
 
 _REQUIRED = {"models", "data", "split", "rules", "n_calib", "seeds", "metric", "out"}
 _OPTIONAL = {"latency", "eval_limit", "repair"}
-_REPAIR_KEYS = {"threshold", "steps", "rank_by", "locate_images", "seed"}
-REPAIR_DEFAULTS = {"steps": [1, 2, 4, 8, 16, 32, 64, 128, "all"], "rank_by": "qdq", "locate_images": 32, "seed": 0}
+_REPAIR_KEYS = {"threshold", "steps", "rank_by", "locate_images", "seed", "fold_weights"}
+REPAIR_DEFAULTS = {"steps": [1, 2, 4, 8, 16, 32, 64, 128, "all"], "rank_by": "qdq", "locate_images": 32, "seed": 0,
+                   "fold_weights": True}
 
 
 @dataclass
@@ -66,6 +67,8 @@ def _repair_block(raw) -> dict | None:
     ladder(10 ** 9, block["steps"])  # raises on a bad step
     block["locate_images"] = int(block["locate_images"])
     block["seed"] = int(block["seed"])
+    if not isinstance(block["fold_weights"], bool):
+        raise ValueError(f"repair fold_weights must be true or false, got {block['fold_weights']!r}")
     return block
 
 

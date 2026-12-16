@@ -349,6 +349,10 @@ def _load_results(rows) -> list[NoiseResult]:
     return [NoiseResult(m, rule, n, s, v, f) for (m, rule, n), (s, v, f) in sorted(groups.items())]
 
 
+def _label(r: NoiseResult) -> str:
+    return f"{r.model} {r.rule} N={r.n_calib}"
+
+
 def cmd_report(cfg: Config) -> int:
     rows = _current_rows(cfg)
     results = _load_results([r for r in rows if not _is_repair(r["rule"])])
@@ -360,7 +364,7 @@ def cmd_report(cfg: Config) -> int:
     for a, b in itertools.combinations(results, 2):
         comparable = a.n_calib == b.n_calib and (a.model == b.model or a.rule == b.rule)
         if comparable and min(len(a.values), len(b.values)) >= 2:
-            comps.append((f"{a.model} {a.rule}", f"{b.model} {b.rule}", compare(a, b, resolution=1 / ev_size)))
+            comps.append((_label(a), _label(b), compare(a, b, resolution=1 / ev_size)))
             compared.update([id(a), id(b)])
     chosen = {(s["model"], _repair_label(s["rule"], s["chosen"])) for s in sections if s["chosen"] is not None}
     for h in repair_results:
@@ -368,7 +372,7 @@ def cmd_report(cfg: Config) -> int:
             continue
         for r in results:
             if r.model == h.model and r.n_calib == h.n_calib and len(r.values) >= 2:
-                comps.append((f"{h.model} {h.rule}", f"{r.model} {r.rule}", compare(h, r, resolution=1 / ev_size)))
+                comps.append((_label(h), _label(r), compare(h, r, resolution=1 / ev_size)))
     findings = [f for r in cfg.rules for f in check_rule(RULES[r])] + check_pool(int(cfg.split["pool_size"]),
                                                                                   cfg.n_calib)
     findings += check_comparison([r for r in results if id(r) in compared] or results[:1])

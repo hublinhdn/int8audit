@@ -176,3 +176,11 @@ def test_interrupted_quantization_leaves_no_cached_model(tmp_path, tiny_model, t
     with pytest.raises(RuntimeError):
         cli._quantize_one(cfg, ds, calib, cfg.models[0], "minmax", 32, 1)
     assert not list((tmp_path / "out" / "models").glob("*.onnx"))
+
+
+def test_comparison_labels_name_the_calibration_size(tmp_path, tiny_model, tiny_data):
+    cfg = _config(tmp_path, tiny_model, tiny_data, n_calib=[32, 64])
+    main(["noise", "--config", str(cfg)])
+    main(["report", "--config", str(cfg)])
+    comps = (tmp_path / "out" / "report.md").read_text().split("## Comparisons")[1].split("## Configuration")[0]
+    assert "tiny minmax N=32" in comps and "tiny minmax N=64" in comps

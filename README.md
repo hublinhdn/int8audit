@@ -55,14 +55,23 @@ An audit is described by a YAML file (see `configs/quickstart.yaml`):
 | `n_calib`, `seeds` | calibration set sizes, and the seeds of the repeated calibration draws |
 | `metric` | a registered metric: `top1`, `top1_imagenette`, `retrieval_map`, or your own |
 | `out` | output folder; `latency` sets `threads`, `rounds`, `iters`, `warmup` |
-| `repair` | optional, for `repair`: `{threshold, steps, rank_by, locate_images, seed}`; `threshold` is the largest acceptable mean drop from FP32; `steps` (default `[1, 2, 4, 8, 16, 32, 64, 128, all]`) are numbers of tensors kept in FP32; `rank_by` is `qdq` (lowest isolated SQNR first, the default), `xmodel`, `order` or `random` |
+| `repair` | optional, for `repair`: `{threshold, steps, rank_by, locate_images, seed, fold_weights}`; `threshold` is the largest acceptable mean drop from FP32; `steps` (default `[1, 2, 4, 8, 16, 32, 64, 128, all]`) are numbers of tensors kept in FP32; `rank_by` is `qdq` (lowest isolated SQNR first, the default), `xmodel`, `order` or `random`; `fold_weights` (default `true`) stores the weights of the nodes a hybrid runs in FP32 in FP32 |
 
 Commands: `check` (configuration findings only), `sweep` (every rule and size, first seed), `noise` (every
 seed), `locate` (per-tensor SQNR), `repair` (the F6 ladder on the first rule and size, every seed), `bench`
 (latency of FP32, INT8 and any repair hybrids already built), `report`, and `run` (check, noise, bench, report).
 
 Repair works on activation tensors, the unit `locate` measures: a tensor is kept in FP32 by removing its
-quantize/dequantize pair, while weights stay INT8. It does not use ONNX Runtime's `nodes_to_exclude`, because a
+quantize/dequantize pair. A node that loses its pair can no longer run as an integer kernel; ONNX Runtime then
+runs it in FP32 on a weight dequantized at every run, which also denies it the fast FP32 convolution path, so a
+hybrid can be slower than FP32. With `fold_weights` (the default) those weights, and only those, are stored in
+FP32 instead: the numbers do not change, the file grows by their FP32 size, and the latency of such nodes is
+that of FP32. Weights of nodes that still run as integer kernels stay INT8.
+`locate` measures a tensor whose only reader is a ReLU (or one Clip with constant bounds) as that operation
+sees it: ONNX Runtime quantizes such a tensor on the ReLU's [0, max] grid, so its negative values become 0,
+which the ReLU would do anyway. Measured before the ReLU this looks like the worst tensor of the model; the
+`measured_after` column says which tensors were measured this way. A tensor reproduced exactly has infinite
+SQNR. It does not use ONNX Runtime's `nodes_to_exclude`, because a
 tensor shared by several nodes stays quantized when only one of them is excluded. The ladder starts from an INT8
 model quantized with ReLU and Clip nodes kept (ONNX Runtime otherwise folds them into the quantization clamp,
 which repair would then remove).

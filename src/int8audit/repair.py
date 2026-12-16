@@ -8,6 +8,8 @@ quantized when only one of its nodes is excluded.
 from __future__ import annotations
 
 import math
+import os
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -125,3 +127,87 @@ def choose(fp32_value: float, means: dict, threshold: float):
     """Smallest step whose mean metric is within `threshold` of FP32 (higher is better); None if none is."""
     ok = [k for k, v in means.items() if v == v and fp32_value - v <= threshold]
     return min(ok) if ok else None
+
+
+_COMPUTE = ("Conv", "FusedConv", "Gemm", "MatMul")
+
+
+def _unfused_weights(path) -> set[str]:
+    """Dequantized weight and bias tensors that ONNX Runtime feeds to a floating-point compute node, read from
+    the graph it optimizes (extended level, where it fuses QDQ patterns into integer kernels). Tensor names
+    survive that optimization; node names may not exist at all."""
+    import onnxruntime as ort
+
+    with tempfile.TemporaryDirectory() as tmp:
+        opt = os.path.join(tmp, "optimized.onnx")
+        so = ort.SessionOptions()
+        so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_EXTENDED
+        so.optimized_model_filepath = opt
+        ort.InferenceSession(str(path), so, providers=["CPUExecutionProvider"])
+        graph = onnx.load(opt).graph
+    dq_out = {n.output[0] for n in graph.node if n.op_type == "DequantizeLinear"}
+    return {i for n in graph.node if n.op_type in _COMPUTE for i in n.input[1:3] if i in dq_out}
+
+
+def _dequantize(q, scale, zero_point, axis) -> np.ndarray:
+    """DequantizeLinear as ONNX Runtime computes it: (q - zero_point) * scale in float32."""
+    if scale.ndim == 1 and q.ndim > 1:
+        shape = [1] * q.ndim
+        shape[axis] = -1
+        scale = scale.reshape(shape)
+        zero_point = zero_point.reshape(shape) if zero_point.ndim else zero_point
+    return (q.astype(np.int64) - zero_point.astype(np.int64)).astype(np.float32) * scale.astype(np.float32)
+
+
+def fold_unfused_weights(path, out_path) -> int:
+    """Write a copy of `path` in which the weights of the nodes ONNX Runtime no longer fuses into integer
+    kernels are stored in FP32. Returns how many weight and bias tensors were folded.
+
+    Once a node's activations are kept in FP32 it runs as a floating-point operation on a weight that is
+    dequantized again on every run; the weight is then not a constant, so ONNX Runtime also gives up its
+    fastest FP32 path for that node. Storing the dequantized weight makes the node an ordinary FP32 node: the
+    numbers are those the DequantizeLinear produced, and the file grows by the FP32 size of those weights.
+    Nodes that ONNX Runtime still fuses keep their INT8 weights.
+    """
+    from onnx import numpy_helper
+
+    unfused = _unfused_weights(path)
+    model = onnx.load(str(path))
+    graph = model.graph
+    inits = {i.name: i for i in graph.initializer}
+    producer = {o: n for n in graph.node for o in n.output}
+    readers = {}
+    for n in graph.node:
+        for name in n.input:
+            readers[name] = readers.get(name, 0) + 1
+    dropped, added, folded = set(), [], 0
+    for n in graph.node:
+        if n.op_type not in _COMPUTE:
+            continue
+        for j in (1, 2):
+            if j >= len(n.input) or n.input[j] not in unfused:
+                continue
+            dq = producer.get(n.input[j])
+            if dq is None or dq.op_type != "DequantizeLinear" or dq.input[0] not in inits:
+                continue
+            arr = lambda k: numpy_helper.to_array(inits[dq.input[k]])  # noqa: E731
+            zero_point = arr(2) if len(dq.input) > 2 and dq.input[2] else np.zeros((), np.int64)
+            axis = next((a.i for a in dq.attribute if a.name == "axis"), 1)
+            value = _dequantize(arr(0), arr(1), zero_point, axis)
+            name = f"{n.input[j]}_fp32"
+            added.append(numpy_helper.from_array(value, name))
+            readers[n.input[j]] -= 1
+            if readers[n.input[j]] == 0:
+                dropped.add(id(dq))
+            n.input[j] = name
+            folded += 1
+    kept = [n for n in graph.node if id(n) not in dropped]
+    del graph.node[:]
+    graph.node.extend(kept)
+    graph.initializer.extend(added)
+    used = {x for n in graph.node for x in n.input}
+    for init in [i for i in graph.initializer if i.name not in used]:
+        graph.initializer.remove(init)
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    onnx.save(model, str(out_path))
+    return folded

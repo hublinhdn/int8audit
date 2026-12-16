@@ -11,6 +11,13 @@
 - Training-free repair (F6): a ladder that keeps the worst-quantizing activation tensors in FP32, measured over
   every calibration draw, with the smallest hybrid within a drop threshold reported and compared with the
   plain calibration rules; latency of the hybrids; readable labels and file sizes in the latency table.
+- Per-tensor SQNR measures a tensor read only by a ReLU or Clip after that operation, and an exact
+  reproduction as infinite SQNR; before, a Conv output that is negative everywhere scored 0 dB, the worst of
+  the model, though the ReLU after it zeroes it either way (`measured_after` column; rankings are measured
+  again).
+- Repair hybrids store the weights of the nodes they run in FP32 in FP32 (`fold_weights`, default on); before,
+  ONNX Runtime dequantized those weights at every run and lost its fast FP32 path, so hybrids ran slower than
+  FP32.
 - Markdown report, resumable results table keyed by the model file's SHA-256, YAML configuration, command line.
 - Quickstart: on an Apple M1 Pro CPU, `int8audit run` with two models, three rules and three draws on 1,000
   evaluation images took about 4 minutes (measured on ImageNetV2 images with the same configuration shape).

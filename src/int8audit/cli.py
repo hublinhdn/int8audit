@@ -375,7 +375,12 @@ def cmd_report(cfg: Config) -> int:
                 comps.append((_label(h), _label(r), compare(h, r, resolution=1 / ev_size)))
     findings = [f for r in cfg.rules for f in check_rule(RULES[r])] + check_pool(int(cfg.split["pool_size"]),
                                                                                   cfg.n_calib)
-    findings += check_comparison([r for r in results if id(r) in compared] or results[:1])
+    # the report compares only within one calibration size, so the checks run per size
+    by_size = defaultdict(list)
+    for r in [r for r in results if id(r) in compared] or results[:1]:
+        by_size[r.n_calib].append(r)
+    for group in by_size.values():
+        findings += check_comparison(group)
     latencies, sizes = {}, {}
     lat_csv = cfg.out / "latency.csv"
     if lat_csv.exists():

@@ -184,3 +184,5 @@ def test_comparison_labels_name_the_calibration_size(tmp_path, tiny_model, tiny_
     main(["report", "--config", str(cfg)])
     comps = (tmp_path / "out" / "report.md").read_text().split("## Comparisons")[1].split("## Configuration")[0]
     assert "tiny minmax N=32" in comps and "tiny minmax N=64" in comps
+    # every comparison the report makes is within one size, so the mixed-size warning does not apply
+    assert "MISMATCHED_N" not in (tmp_path / "out" / "report.md").read_text()

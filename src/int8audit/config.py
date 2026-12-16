@@ -9,9 +9,12 @@ import yaml
 
 from .data import ArrayDataset, ImageFolder, Preprocess
 from .quantize import RULES
+from .repair import RANK_BY, ladder
 
 _REQUIRED = {"models", "data", "split", "rules", "n_calib", "seeds", "metric", "out"}
-_OPTIONAL = {"latency", "eval_limit"}
+_OPTIONAL = {"latency", "eval_limit", "repair"}
+_REPAIR_KEYS = {"threshold", "steps", "rank_by", "locate_images", "seed"}
+REPAIR_DEFAULTS = {"steps": [1, 2, 4, 8, 16, 32, 64, 128, "all"], "rank_by": "qdq", "locate_images": 32, "seed": 0}
 
 
 @dataclass
@@ -26,6 +29,7 @@ class Config:
     out: Path
     latency: dict = field(default_factory=dict)
     eval_limit: int | None = None
+    repair: dict | None = None
     base: Path = Path(".")
 
     def resolve(self, p) -> Path:
@@ -46,6 +50,25 @@ class Config:
         raise ValueError(f"data.kind must be 'npz' or 'imagefolder', got {kind!r}")
 
 
+def _repair_block(raw) -> dict | None:
+    """Validated repair settings with defaults filled in; None when the configuration has no repair block."""
+    if raw is None:
+        return None
+    unknown = set(raw) - _REPAIR_KEYS
+    if unknown:
+        raise ValueError(f"unknown repair key(s): {sorted(unknown)}; allowed: {sorted(_REPAIR_KEYS)}")
+    if "threshold" not in raw:
+        raise ValueError("the repair block needs a 'threshold': the largest acceptable drop from FP32")
+    block = {**REPAIR_DEFAULTS, **raw}
+    block["threshold"] = float(block["threshold"])
+    if block["rank_by"] not in RANK_BY:
+        raise ValueError(f"repair rank_by must be one of {list(RANK_BY)}, got {block['rank_by']!r}")
+    ladder(10 ** 9, block["steps"])  # raises on a bad step
+    block["locate_images"] = int(block["locate_images"])
+    block["seed"] = int(block["seed"])
+    return block
+
+
 def load_config(path) -> Config:
     path = Path(path)
     raw = yaml.safe_load(path.read_text()) or {}
@@ -64,6 +87,6 @@ def load_config(path) -> Config:
     cfg = Config(models=raw["models"], data=raw["data"], split=raw["split"], rules=list(raw["rules"]),
                  n_calib=[int(n) for n in raw["n_calib"]], seeds=[int(s) for s in raw["seeds"]],
                  metric=raw["metric"], out=Path(raw["out"]), latency=raw.get("latency", {}),
-                 eval_limit=raw.get("eval_limit"), base=path.parent)
+                 eval_limit=raw.get("eval_limit"), repair=_repair_block(raw.get("repair")), base=path.parent)
     cfg.out = cfg.resolve(cfg.out)
     return cfg

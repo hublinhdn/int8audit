@@ -1,0 +1,133 @@
+import csv
+import json
+
+import pytest
+from test_cli import _config
+
+from int8audit.cli import main
+from int8audit.config import load_config
+
+REPAIR = {"threshold": 0.02, "steps": [1, 2, "all"], "rank_by": "qdq", "locate_images": 16}
+
+
+def _rows(tmp_path):
+    return list(csv.DictReader(open(tmp_path / "out" / "results.csv")))
+
+
+def _repair_config(tmp_path, tiny_model, tiny_data, **over):
+    over.setdefault("rules", ["minmax"])
+    over.setdefault("repair", REPAIR)
+    return _config(tmp_path, tiny_model, tiny_data, **over)
+
+
+def test_repair_measures_every_step_for_every_seed(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data)
+    assert main(["repair", "--config", str(cfg)]) == 0
+    rows = [r for r in _rows(tmp_path) if "+keep" in r["rule"]]
+    plan = json.loads((tmp_path / "out" / "repair_tiny.json").read_text())
+    n_act = len(plan["ranking"])
+    steps = sorted({0, 1, 2, n_act})
+    assert sorted({int(r["rule"].split("+keep")[1]) for r in rows}) == steps
+    assert len(rows) == len(steps) * 2  # two seeds
+    assert all(r["status"] == "ok" for r in rows)
+    assert plan["rank_by"] == "qdq" and plan["rule"] == "minmax" and plan["n_calib"] == 32
+    assert {"tensor", "qdq_sqnr_db", "xmodel_sqnr_db"} <= set(plan["ranking"][0])
+
+
+def test_repair_keeping_everything_recovers_fp32(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data)
+    main(["repair", "--config", str(cfg)])
+    rows = _rows(tmp_path)
+    fp32 = [float(r["value"]) for r in rows if r["rule"] == "fp32"]
+    n_act = len(json.loads((tmp_path / "out" / "repair_tiny.json").read_text())["ranking"])
+    full = [float(r["value"]) for r in rows if r["rule"] == f"minmax+keep{n_act}"]
+    assert fp32 == [1.0]
+    assert min(full) >= 0.98
+
+
+def test_repair_rerun_and_threshold_change_measure_nothing_new(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data)
+    main(["repair", "--config", str(cfg)])
+    n = len(_rows(tmp_path))
+    main(["repair", "--config", str(cfg)])
+    assert len(_rows(tmp_path)) == n
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data, repair={**REPAIR, "threshold": 0.5})
+    main(["repair", "--config", str(cfg)])
+    assert len(_rows(tmp_path)) == n
+
+
+def test_repair_new_ranking_is_measured_again(tmp_path, tiny_model, tiny_data):
+    main(["repair", "--config", str(_repair_config(tmp_path, tiny_model, tiny_data))])
+    n = len(_rows(tmp_path))
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data, repair={**REPAIR, "rank_by": "random"})
+    main(["repair", "--config", str(cfg)])
+    assert len(_rows(tmp_path)) > n
+    assert json.loads((tmp_path / "out" / "repair_tiny.json").read_text())["rank_by"] == "random"
+
+
+def test_repair_failed_step_is_recorded_and_others_continue(tmp_path, tiny_model, tiny_data, monkeypatch):
+    import int8audit.cli as cli
+
+    real = cli.keep_fp32
+
+    def flaky(src, tensors, out):
+        if len(tensors) == 2:
+            raise RuntimeError("boom")
+        return real(src, tensors, out)
+
+    monkeypatch.setattr(cli, "keep_fp32", flaky)
+    assert main(["repair", "--config", str(_repair_config(tmp_path, tiny_model, tiny_data))]) == 0
+    rows = [r for r in _rows(tmp_path) if "+keep" in r["rule"]]
+    failed = [r for r in rows if r["status"] == "failed"]
+    assert {r["rule"] for r in failed} == {"minmax+keep2"} and "boom" in failed[0]["message"]
+    assert sum(r["status"] == "ok" for r in rows) == len(rows) - 2
+
+
+def test_report_has_repair_section_and_keeps_hybrids_out_of_results(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data, rules=["minmax", "percentile99.99"])
+    main(["noise", "--config", str(cfg)])
+    main(["repair", "--config", str(cfg)])
+    assert main(["report", "--config", str(cfg)]) == 0
+    report = (tmp_path / "out" / "report.md").read_text()
+    results = report.split("## Results")[1].split("## Comparisons")[0]
+    assert "+keep" not in results
+    repair = report.split("## Repair")[1]
+    assert "Threshold: 0.0200" in repair and "Chosen:" in repair
+    assert "| 0 |" in repair
+
+
+def test_report_says_when_no_step_meets_the_threshold(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data, repair={**REPAIR, "threshold": -1.0})
+    main(["repair", "--config", str(cfg)])
+    main(["report", "--config", str(cfg)])
+    assert "Chosen: none" in (tmp_path / "out" / "report.md").read_text()
+
+
+def test_repair_without_repair_block_is_an_error(tmp_path, tiny_model, tiny_data, capsys):
+    cfg = _config(tmp_path, tiny_model, tiny_data)
+    assert main(["repair", "--config", str(cfg)]) == 2
+    assert "repair" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("block, match", [
+    ({"steps": [1]}, "threshold"),
+    ({"threshold": 0.01, "rank_by": "best"}, "rank_by"),
+    ({"threshold": 0.01, "steps": [0]}, "positive"),
+    ({"threshold": 0.01, "budget": 3}, "unknown repair key"),
+])
+def test_bad_repair_block_is_named(tmp_path, tiny_model, tiny_data, block, match):
+    with pytest.raises(ValueError, match=match):
+        load_config(_config(tmp_path, tiny_model, tiny_data, repair=block))
+
+
+def test_bench_includes_repair_hybrids_with_readable_labels(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data)
+    main(["repair", "--config", str(cfg)])
+    assert main(["bench", "--config", str(cfg)]) == 0
+    rows = list(csv.DictReader(open(tmp_path / "out" / "latency.csv")))
+    labels = [r["label"] for r in rows]
+    assert "tiny FP32" in labels and "tiny INT8 minmax N=32 seed=1" in labels
+    assert any(lab.startswith("tiny INT8 minmax+keep1 ") for lab in labels)
+    main(["report", "--config", str(cfg)])
+    latency = (tmp_path / "out" / "report.md").read_text().split("## Latency")[1]
+    assert "tiny FP32" in latency and "Size (MB)" in latency and ".onnx" not in latency

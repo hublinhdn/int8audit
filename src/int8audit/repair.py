@@ -60,6 +60,10 @@ def keep_fp32(int8_path, tensors, out_path) -> int:
             extra.append(onnx.helper.make_node("Identity", [new], [old], name=f"int8audit_keep_{old}"))
     del graph.node[:]
     graph.node.extend(kept + extra)
+    used = {x for n in graph.node for x in n.input}
+    unused = [i for i in graph.initializer if i.name not in used]
+    for init in unused:  # the scales and zero points of the removed pairs
+        graph.initializer.remove(init)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     onnx.save(model, str(out_path))
     return len(set(q_out.values()))

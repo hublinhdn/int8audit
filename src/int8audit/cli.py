@@ -1,4 +1,4 @@
-"""Command line interface: int8audit {check,sweep,noise,locate,bench,report,run} --config audit.yaml"""
+"""Command line interface: int8audit {check,sweep,noise,locate,repair,bench,report,run} --config audit.yaml"""
 from __future__ import annotations
 
 import argparse
@@ -24,9 +24,10 @@ from .locate import tensor_errors
 from .noise import NoiseResult, compare
 from .provenance import ResultsTable, environment, fingerprint
 from .quantize import RULES, input_spec, quantize
+from .repair import choose, keep_fp32, ladder, quantized_activations, rank_tensors
 from .report import write_report
 
-MEASURING = {"sweep", "noise", "locate", "bench", "run"}
+MEASURING = {"sweep", "noise", "locate", "repair", "bench", "run"}
 
 
 def _setup(cfg: Config):
@@ -39,11 +40,13 @@ def _setup(cfg: Config):
     return ds, calib, Evaluator(ds, ev_idx, cfg.metric)
 
 
-def _signature(cfg: Config, rule: str) -> str:
+def _signature(cfg: Config, rule: str, extra: dict | None = None) -> str:
     """Everything besides the model file that changes a measurement; part of every result key."""
     payload = {"data": cfg.data, "split": cfg.split, "eval_limit": cfg.eval_limit, "metric": cfg.metric,
                "rule": dataclasses.asdict(RULES[rule]) if rule in RULES else rule,
                "onnxruntime": ort.__version__}
+    if extra:
+        payload["extra"] = extra
     return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
@@ -58,20 +61,23 @@ def _validate_models(cfg: Config) -> None:
             raise ValueError(f"model {model['name']!r}: {exc}") from None
 
 
-def _int8_path(cfg, model, rule, n, seed, sha, sig) -> Path:
-    return cfg.out / "models" / f"{model}_{sha[:12]}_{sig[:8]}_{rule}_n{n}_s{seed}.onnx"
+def _int8_path(cfg, model, rule, n, seed, sha, sig, keep=False) -> Path:
+    tag = "_keepact" if keep else ""
+    return cfg.out / "models" / f"{model}_{sha[:12]}_{sig[:8]}_{rule}_n{n}_s{seed}{tag}.onnx"
 
 
-def _quantize_one(cfg, ds, calib, model, rule, n, seed) -> Path:
+def _quantize_one(cfg, ds, calib, model, rule, n, seed, keep=False) -> Path:
+    """INT8 model for one draw, cached by name. `keep` keeps ReLU/Clip nodes (the base for repair)."""
     fp32 = cfg.resolve(model["path"])
-    out = _int8_path(cfg, model["name"], rule, n, seed, fingerprint(fp32)["sha256"], _signature(cfg, rule))
+    out = _int8_path(cfg, model["name"], rule, n, seed, fingerprint(fp32)["sha256"], _signature(cfg, rule), keep)
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists():
         name, shape = input_spec(fp32)
         idx = [calib[i] for i in draw(len(calib), n, seed)]
         tmp = out.with_suffix(".partial.onnx")
         try:
-            quantize(fp32, tmp, SampleReader(ds, idx, name, batch_for(shape)), RULES[rule])
+            quantize(fp32, tmp, SampleReader(ds, idx, name, batch_for(shape)), RULES[rule],
+                     keep_removable_activations=keep)
             os.replace(tmp, out)  # only a complete model ever appears under the cached name
         finally:
             tmp.unlink(missing_ok=True)
@@ -138,6 +144,88 @@ def cmd_locate(cfg: Config) -> int:
     return 0
 
 
+def _repair_label(rule: str, k: int) -> str:
+    return f"{rule}+keep{k}"
+
+
+def _repair_signature(cfg: Config) -> str:
+    """Signature of repair rows: what changes which tensors are kept, not the threshold or the steps."""
+    r = cfg.repair
+    return _signature(cfg, cfg.rules[0], {"repair": {k: r[k] for k in ("rank_by", "locate_images", "seed")},
+                                          "keep_removable_activations": True})
+
+
+def _hybrid_path(base: Path, rsig: str, k: int) -> Path:
+    return base.with_name(f"{base.stem}_{rsig[:8]}_keep{k}.onnx")
+
+
+def _measure_fp32(cfg, table, evaluator, model, path, sha) -> None:
+    sig = _signature(cfg, "fp32")
+    if (model["name"], "fp32", 0, 0, sig) not in table.done_keys(sha):
+        table.append(model=model["name"], rule="fp32", n_calib=0, seed=0, metric=cfg.metric,
+                     value=evaluator(path), status="ok", message="", model_sha256=sha, run_signature=sig)
+
+
+def _repair_plan(cfg, ds, calib, evaluator, model, sha, rsig) -> dict:
+    """Tensor ranking for one model, computed once on the first seed's INT8 model and kept in a JSON file."""
+    r, rule, n = cfg.repair, cfg.rules[0], cfg.n_calib[0]
+    path = cfg.out / f"repair_{model['name']}.json"
+    if path.exists():
+        plan = json.loads(path.read_text())
+        if plan.get("model_sha256") == sha and plan.get("repair_signature") == rsig:
+            return plan
+    base = _quantize_one(cfg, ds, calib, model, rule, n, cfg.seeds[0], keep=True)
+    name, shape = input_spec(base)
+    idx = _locate_indices(cfg, evaluator.indices, r["locate_images"])
+    errs = tensor_errors(cfg.resolve(model["path"]), base, SampleReader(ds, idx, name, batch_for(shape)))
+    quantized = set(quantized_activations(base))
+    errs = [e for e in errs if e.name in quantized]
+    order = rank_tensors(errs, r["rank_by"], seed=r["seed"])
+    by_name = {e.name: e for e in errs}
+    plan = {"model": model["name"], "model_sha256": sha, "repair_signature": rsig, "rule": rule, "n_calib": n,
+            "rank_by": r["rank_by"], "locate_images": len(idx), "seed": r["seed"],
+            "ranking": [{"tensor": t, "qdq_sqnr_db": by_name[t].qdq_sqnr_db,
+                         "xmodel_sqnr_db": by_name[t].xmodel_sqnr_db} for t in order]}
+    path.write_text(json.dumps(plan, indent=1, default=float))
+    return plan
+
+
+def cmd_repair(cfg: Config) -> int:
+    ds, calib, evaluator = _setup(cfg)
+    table = ResultsTable(cfg.out / "results.csv")
+    rule, n, rsig = cfg.rules[0], cfg.n_calib[0], _repair_signature(cfg)
+    for model in cfg.models:
+        path = cfg.resolve(model["path"])
+        sha = fingerprint(path)["sha256"]
+        _measure_fp32(cfg, table, evaluator, model, path, sha)
+        plan = _repair_plan(cfg, ds, calib, evaluator, model, sha, rsig)
+        tensors = [t["tensor"] for t in plan["ranking"]]
+        steps = [0] + ladder(len(tensors), cfg.repair["steps"])
+        done = table.done_keys(sha)
+        for seed in cfg.seeds:
+            for k in steps:
+                label = _repair_label(rule, k)
+                if (model["name"], label, n, seed, rsig) in done:
+                    continue
+                try:
+                    base = _quantize_one(cfg, ds, calib, model, rule, n, seed, keep=True)
+                    target = base if k == 0 else _hybrid_path(base, rsig, k)
+                    if not target.exists():
+                        tmp = target.with_suffix(".partial.onnx")
+                        try:
+                            keep_fp32(base, tensors[:k], tmp)
+                            os.replace(tmp, target)
+                        finally:
+                            tmp.unlink(missing_ok=True)
+                    value, status, msg = evaluator(target), "ok", ""
+                except Exception as exc:
+                    value, status, msg = float("nan"), "failed", f"{type(exc).__name__}: {exc}"
+                table.append(model=model["name"], rule=label, n_calib=n, seed=seed, metric=cfg.metric, value=value,
+                             status=status, message=msg, model_sha256=sha, run_signature=rsig)
+                print(f"{model['name']} {label} N={n} seed={seed}: {status} {value:.4f}", flush=True)
+    return 0
+
+
 def _bench_shape(model_path, dataset) -> tuple[int, ...]:
     """One-sample input shape for timing: fixed dimensions from the model, dynamic ones from the data."""
     _, shape = input_spec(model_path)
@@ -153,32 +241,85 @@ def _bench_shape(model_path, dataset) -> tuple[int, ...]:
     return (1, *dims)
 
 
+def _bench_models(cfg, ds, calib, model) -> list[tuple[str, Path]]:
+    """(label, path) of what to time for one model: FP32, the first INT8 configuration, and the repair hybrids
+    of the first seed that have been built."""
+    rule, n, seed = cfg.rules[0], cfg.n_calib[0], cfg.seeds[0]
+    out = [(f"{model['name']} FP32", cfg.resolve(model["path"])),
+           (f"{model['name']} INT8 {rule} N={n} seed={seed}", _quantize_one(cfg, ds, calib, model, rule, n, seed))]
+    plan_path = cfg.out / f"repair_{model['name']}.json"
+    if cfg.repair and plan_path.exists():
+        plan = json.loads(plan_path.read_text())
+        rsig = _repair_signature(cfg)
+        if plan.get("repair_signature") == rsig:
+            base = _int8_path(cfg, model["name"], rule, n, seed, plan["model_sha256"], _signature(cfg, rule), True)
+            for k in ladder(len(plan["ranking"]), cfg.repair["steps"]):
+                hybrid = _hybrid_path(base, rsig, k)
+                if hybrid.exists():
+                    out.append((f"{model['name']} INT8 {_repair_label(rule, k)} N={n} seed={seed}", hybrid))
+    return out
+
+
 def cmd_bench(cfg: Config) -> int:
     ds, calib, _ = _setup(cfg)
     lat = cfg.latency
     rows = []
     for model in cfg.models:
-        fp32 = cfg.resolve(model["path"])
-        int8 = _quantize_one(cfg, ds, calib, model, cfg.rules[0], cfg.n_calib[0], cfg.seeds[0])
-        res = latency_round_robin([str(fp32), str(int8)], _bench_shape(fp32, ds),
+        targets = _bench_models(cfg, ds, calib, model)
+        res = latency_round_robin([str(p) for _, p in targets], _bench_shape(targets[0][1], ds),
                                   threads=int(lat.get("threads", 1)), warmup=int(lat.get("warmup", 30)),
                                   iters=int(lat.get("iters", 200)), rounds=int(lat.get("rounds", 5)))
-        rows += [(p, v) for p, v in res.items()]
+        rows += [(label, p, res[str(p)]) for label, p in targets]
     with open(cfg.out / "latency.csv", "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["model_path", "size_mb", "median_ms", "p95_ms", "round_medians_ms"])
-        for p, v in rows:
+        w.writerow(["label", "model_path", "size_mb", "median_ms", "p95_ms", "round_medians_ms"])
+        for label, p, v in rows:
             rounds = ";".join(f"{m:.4f}" for m in v.round_medians)
-            w.writerow([p, f"{size_mb(p):.3f}", f"{v.median_ms:.4f}", f"{v.p95_ms:.4f}", rounds])
+            w.writerow([label, p, f"{size_mb(p):.3f}", f"{v.median_ms:.4f}", f"{v.p95_ms:.4f}", rounds])
     return 0
 
 
+def _is_repair(rule: str) -> bool:
+    return "+keep" in rule
+
+
 def _current_rows(cfg) -> list[dict]:
-    """Rows measured on the current model files under the current configuration."""
+    """Rows measured on the current model files under the current configuration (repair rows included)."""
     current = {m["name"]: fingerprint(cfg.resolve(m["path"]))["sha256"] for m in cfg.models}
     sigs = {r: _signature(cfg, r) for r in [*cfg.rules, "fp32"]}
+    rsig = _repair_signature(cfg) if cfg.repair else None
+
+    def wanted(r):
+        if _is_repair(r["rule"]):
+            return rsig is not None and r["rule"].startswith(cfg.rules[0] + "+keep") and r["run_signature"] == rsig
+        return r["run_signature"] == sigs.get(r["rule"])
+
     return [r for r in ResultsTable(cfg.out / "results.csv").rows()
-            if r["model_sha256"] == current.get(r["model"]) and r["run_signature"] == sigs.get(r["rule"])]
+            if r["model_sha256"] == current.get(r["model"]) and wanted(r)]
+
+
+def _repair_sections(cfg, repair_results, fp32) -> list[dict]:
+    """One report section per model that has repair results; also returns nothing for models without them."""
+    sections = []
+    rule, n, seed = cfg.rules[0], cfg.n_calib[0], cfg.seeds[0]
+    rsig = _repair_signature(cfg)
+    for model in cfg.models:
+        mine = {int(r.rule.split("+keep")[1]): r for r in repair_results if r.model == model["name"]}
+        plan_path = cfg.out / f"repair_{model['name']}.json"
+        if not mine or not plan_path.exists():
+            continue
+        plan = json.loads(plan_path.read_text())
+        base = _int8_path(cfg, model["name"], rule, n, seed, plan["model_sha256"], _signature(cfg, rule), True)
+        steps = []
+        for k in sorted(mine):
+            p = base if k == 0 else _hybrid_path(base, rsig, k)
+            steps.append((k, mine[k], size_mb(p) if p.exists() else None))
+        base_value = fp32.get(model["name"], float("nan"))
+        means = {k: r.mean for k, r in mine.items()}
+        sections.append({"model": model["name"], "rule": rule, "n_calib": n, "rank_by": plan["rank_by"],
+                         "threshold": cfg.repair["threshold"], "total": len(plan["ranking"]), "fp32": base_value,
+                         "chosen": choose(base_value, means, cfg.repair["threshold"]), "steps": steps})
+    return sections
 
 
 def _load_results(rows) -> list[NoiseResult]:
@@ -197,8 +338,10 @@ def _load_results(rows) -> list[NoiseResult]:
 
 def cmd_report(cfg: Config) -> int:
     rows = _current_rows(cfg)
-    results = _load_results(rows)
+    results = _load_results([r for r in rows if not _is_repair(r["rule"])])
+    repair_results = _load_results([r for r in rows if _is_repair(r["rule"])])
     fp32 = {r["model"]: float(r["value"]) for r in rows if r["rule"] == "fp32" and r["status"] == "ok"}
+    sections = _repair_sections(cfg, repair_results, fp32) if cfg.repair else []
     ev_size = len(_setup(cfg)[2].indices)
     comps, compared = [], set()
     for a, b in itertools.combinations(results, 2):
@@ -206,23 +349,33 @@ def cmd_report(cfg: Config) -> int:
         if comparable and min(len(a.values), len(b.values)) >= 2:
             comps.append((f"{a.model} {a.rule}", f"{b.model} {b.rule}", compare(a, b, resolution=1 / ev_size)))
             compared.update([id(a), id(b)])
+    chosen = {(s["model"], _repair_label(s["rule"], s["chosen"])) for s in sections if s["chosen"] is not None}
+    for h in repair_results:
+        if (h.model, h.rule) not in chosen or len(h.values) < 2:
+            continue
+        for r in results:
+            if r.model == h.model and r.n_calib == h.n_calib and len(r.values) >= 2:
+                comps.append((f"{h.model} {h.rule}", f"{r.model} {r.rule}", compare(h, r, resolution=1 / ev_size)))
     findings = [f for r in cfg.rules for f in check_rule(RULES[r])] + check_pool(int(cfg.split["pool_size"]),
                                                                                   cfg.n_calib)
     findings += check_comparison([r for r in results if id(r) in compared] or results[:1])
-    latencies = {}
+    latencies, sizes = {}, {}
     lat_csv = cfg.out / "latency.csv"
     if lat_csv.exists():
         for row in csv.DictReader(open(lat_csv)):
+            label = row.get("label") or Path(row["model_path"]).name
             rounds = [float(m) for m in row["round_medians_ms"].split(";")]
-            latencies[row["model_path"]] = Latency(float(row["median_ms"]), float(row["p95_ms"]), rounds)
-    path = write_report(cfg.out, results, comps, findings, latencies, environment(), metric=cfg.metric, fp32=fp32)
+            latencies[label] = Latency(float(row["median_ms"]), float(row["p95_ms"]), rounds)
+            sizes[label] = float(row["size_mb"])
+    path = write_report(cfg.out, results, comps, findings, latencies, environment(), metric=cfg.metric, fp32=fp32,
+                        sizes=sizes, repair=sections)
     print(f"wrote {path}")
     return 0
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="int8audit", description=__doc__)
-    ap.add_argument("command", choices=["check", "sweep", "noise", "locate", "bench", "report", "run"])
+    ap.add_argument("command", choices=["check", "sweep", "noise", "locate", "repair", "bench", "report", "run"])
     ap.add_argument("--config", required=True)
     ap.add_argument("--overwrite", action="store_true",
                     help="with a measuring command: discard earlier results and cached models first")
@@ -230,6 +383,8 @@ def main(argv=None) -> int:
     try:
         cfg = load_config(args.config)
         _validate_models(cfg)
+        if args.command == "repair" and cfg.repair is None:
+            raise ValueError("the repair command needs a 'repair' block in the configuration (at least a threshold)")
     except (ValueError, FileNotFoundError, KeyError) as exc:
         print(f"int8audit: error: {exc}", file=sys.stderr)
         return 2
@@ -240,10 +395,12 @@ def main(argv=None) -> int:
             return 2
         for name in ["results.csv", "latency.csv", "report.md"]:
             (cfg.out / name).unlink(missing_ok=True)
+        for f in cfg.out.glob("repair_*.json"):
+            f.unlink()
         for f in (cfg.out / "models").glob("*.onnx"):
             f.unlink()
     commands = {"check": cmd_check, "sweep": lambda c: cmd_noise(c, seeds=c.seeds[:1]), "noise": cmd_noise,
-                "locate": cmd_locate, "bench": cmd_bench, "report": cmd_report}
+                "locate": cmd_locate, "repair": cmd_repair, "bench": cmd_bench, "report": cmd_report}
     if args.command in commands:
         return commands[args.command](cfg)
     status = cmd_check(cfg)

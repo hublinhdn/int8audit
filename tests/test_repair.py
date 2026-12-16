@@ -68,6 +68,14 @@ def test_keep_all_activations_matches_fp32_closer(tiny_model, tiny_int8, tiny_da
     assert err_hybrid < 0.05 * np.abs(ref).mean()
 
 
+def test_keep_fp32_drops_scales_nothing_uses(tiny_int8, tmp_path):
+    out = tmp_path / "h.onnx"
+    keep_fp32(tiny_int8, quantized_activations(tiny_int8), out)
+    g = onnx.load(str(out)).graph
+    used = {x for n in g.node for x in n.input}
+    assert {i.name for i in g.initializer} <= used
+
+
 def test_keep_fp32_ignores_unknown_and_weight_names(tiny_int8, tmp_path):
     out = tmp_path / "h.onnx"
     assert keep_fp32(tiny_int8, ["no_such_tensor", "w1"], out) == 0

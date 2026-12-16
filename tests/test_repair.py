@@ -147,3 +147,13 @@ def test_choose_smallest_within_threshold():
     assert choose(0.70, {1: 0.40, 4: 0.60}, threshold=0.01) is None
     assert choose(0.70, {8: 0.699, 2: 0.692}, threshold=0.01) == 2
     assert choose(0.70, {2: float("nan"), 4: 0.695}, threshold=0.01) == 4
+
+
+def test_keep_fp32_accepts_the_name_of_a_quantized_graph_output(tiny_int8, tmp_path):
+    # ONNX Runtime renames the producer of a quantized graph output to <name>_QuantizeLinear_Input;
+    # locate reports the tensor under the graph output's own name
+    assert "logits" not in quantized_activations(tiny_int8)
+    out = tmp_path / "h.onnx"
+    assert keep_fp32(tiny_int8, ["logits"], out) == 1
+    assert not [n for n in onnx.load(str(out)).graph.node if n.op_type == "QuantizeLinear"
+                and n.input[0].startswith("logits")]

@@ -24,7 +24,7 @@ from .locate import tensor_errors
 from .noise import NoiseResult, compare
 from .provenance import ResultsTable, environment, fingerprint
 from .quantize import RULES, input_spec, quantize
-from .repair import choose, keep_fp32, ladder, quantized_activations, rank_tensors
+from .repair import choose, keep_fp32, ladder, quantized_activations, quantized_name, rank_tensors
 from .report import write_report
 
 MEASURING = {"sweep", "noise", "locate", "repair", "bench", "run"}
@@ -149,9 +149,12 @@ def _repair_label(rule: str, k: int) -> str:
 
 
 def _repair_signature(cfg: Config) -> str:
-    """Signature of repair rows: what changes which tensors are kept, not the threshold or the steps."""
+    """Signature of repair rows: everything that changes which tensors are kept (the ranking settings, and the
+    rule, calibration size and first seed of the INT8 model the ranking is measured on), not the threshold or
+    the steps."""
     r = cfg.repair
     return _signature(cfg, cfg.rules[0], {"repair": {k: r[k] for k in ("rank_by", "locate_images", "seed")},
+                                          "ranked_on": [cfg.n_calib[0], cfg.seeds[0]],
                                           "keep_removable_activations": True})
 
 
@@ -179,7 +182,7 @@ def _repair_plan(cfg, ds, calib, evaluator, model, sha, rsig) -> dict:
     idx = _locate_indices(cfg, evaluator.indices, r["locate_images"])
     errs = tensor_errors(cfg.resolve(model["path"]), base, SampleReader(ds, idx, name, batch_for(shape)))
     quantized = set(quantized_activations(base))
-    errs = [e for e in errs if e.name in quantized]
+    errs = [e for e in errs if quantized_name(e.name, quantized) is not None]
     order = rank_tensors(errs, r["rank_by"], seed=r["seed"])
     by_name = {e.name: e for e in errs}
     plan = {"model": model["name"], "model_sha256": sha, "repair_signature": rsig, "rule": rule, "n_calib": n,
@@ -191,14 +194,20 @@ def _repair_plan(cfg, ds, calib, evaluator, model, sha, rsig) -> dict:
 
 
 def cmd_repair(cfg: Config) -> int:
+    status = 0
     ds, calib, evaluator = _setup(cfg)
     table = ResultsTable(cfg.out / "results.csv")
     rule, n, rsig = cfg.rules[0], cfg.n_calib[0], _repair_signature(cfg)
     for model in cfg.models:
         path = cfg.resolve(model["path"])
         sha = fingerprint(path)["sha256"]
-        _measure_fp32(cfg, table, evaluator, model, path, sha)
-        plan = _repair_plan(cfg, ds, calib, evaluator, model, sha, rsig)
+        try:
+            _measure_fp32(cfg, table, evaluator, model, path, sha)
+            plan = _repair_plan(cfg, ds, calib, evaluator, model, sha, rsig)
+        except Exception as exc:  # one model that cannot be ranked must not stop the others
+            print(f"int8audit: repair of {model['name']} skipped: {type(exc).__name__}: {exc}", file=sys.stderr)
+            status = 1
+            continue
         tensors = [t["tensor"] for t in plan["ranking"]]
         steps = [0] + ladder(len(tensors), cfg.repair["steps"])
         done = table.done_keys(sha)
@@ -217,13 +226,13 @@ def cmd_repair(cfg: Config) -> int:
                             os.replace(tmp, target)
                         finally:
                             tmp.unlink(missing_ok=True)
-                    value, status, msg = evaluator(target), "ok", ""
+                    value, state, msg = evaluator(target), "ok", ""
                 except Exception as exc:
-                    value, status, msg = float("nan"), "failed", f"{type(exc).__name__}: {exc}"
+                    value, state, msg = float("nan"), "failed", f"{type(exc).__name__}: {exc}"
                 table.append(model=model["name"], rule=label, n_calib=n, seed=seed, metric=cfg.metric, value=value,
-                             status=status, message=msg, model_sha256=sha, run_signature=rsig)
-                print(f"{model['name']} {label} N={n} seed={seed}: {status} {value:.4f}", flush=True)
-    return 0
+                             status=state, message=msg, model_sha256=sha, run_signature=rsig)
+                print(f"{model['name']} {label} N={n} seed={seed}: {state} {value:.4f}", flush=True)
+    return status
 
 
 def _bench_shape(model_path, dataset) -> tuple[int, ...]:
@@ -251,10 +260,11 @@ def _bench_models(cfg, ds, calib, model) -> list[tuple[str, Path]]:
     if cfg.repair and plan_path.exists():
         plan = json.loads(plan_path.read_text())
         rsig = _repair_signature(cfg)
-        if plan.get("repair_signature") == rsig:
-            base = _int8_path(cfg, model["name"], rule, n, seed, plan["model_sha256"], _signature(cfg, rule), True)
-            for k in ladder(len(plan["ranking"]), cfg.repair["steps"]):
-                hybrid = _hybrid_path(base, rsig, k)
+        sha = fingerprint(cfg.resolve(model["path"]))["sha256"]
+        if plan.get("repair_signature") == rsig and plan.get("model_sha256") == sha:
+            base = _int8_path(cfg, model["name"], rule, n, seed, sha, _signature(cfg, rule), True)
+            for k in [0] + ladder(len(plan["ranking"]), cfg.repair["steps"]):
+                hybrid = base if k == 0 else _hybrid_path(base, rsig, k)
                 if hybrid.exists():
                     out.append((f"{model['name']} INT8 {_repair_label(rule, k)} N={n} seed={seed}", hybrid))
     return out
@@ -304,11 +314,14 @@ def _repair_sections(cfg, repair_results, fp32) -> list[dict]:
     rule, n, seed = cfg.rules[0], cfg.n_calib[0], cfg.seeds[0]
     rsig = _repair_signature(cfg)
     for model in cfg.models:
-        mine = {int(r.rule.split("+keep")[1]): r for r in repair_results if r.model == model["name"]}
+        mine = {int(r.rule.split("+keep")[1]): r for r in repair_results
+                if r.model == model["name"] and r.n_calib == n}
         plan_path = cfg.out / f"repair_{model['name']}.json"
         if not mine or not plan_path.exists():
             continue
         plan = json.loads(plan_path.read_text())
+        if plan.get("repair_signature") != rsig:
+            continue  # the ranking file belongs to other settings; the rows cannot be described by it
         base = _int8_path(cfg, model["name"], rule, n, seed, plan["model_sha256"], _signature(cfg, rule), True)
         steps = []
         for k in sorted(mine):

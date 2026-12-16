@@ -14,6 +14,16 @@ import numpy as np
 import onnx
 
 RANK_BY = ("qdq", "xmodel", "random", "order")
+_OUTPUT_SUFFIX = "_QuantizeLinear_Input"  # ONNX Runtime renames the producer of a quantized graph output to this
+
+
+def quantized_name(name: str, quantized) -> str | None:
+    """The QuantizeLinear input that carries tensor `name`, or None. A quantized graph output `X` is read by
+    its QuantizeLinear as `X_QuantizeLinear_Input`, while the localization step reports it as `X`."""
+    if name in quantized:
+        return name
+    alt = name + _OUTPUT_SUFFIX
+    return alt if alt in quantized else None
 
 
 def quantized_activations(int8_path) -> list[str]:
@@ -37,7 +47,8 @@ def keep_fp32(int8_path, tensors, out_path) -> int:
     """
     model = onnx.load(str(int8_path))
     graph = model.graph
-    wanted = set(tensors) & set(quantized_activations(int8_path))
+    quantized = set(quantized_activations(int8_path))
+    wanted = {q for q in (quantized_name(t, quantized) for t in tensors) if q is not None}
     nodes = list(graph.node)
     q_out = {n.output[0]: n.input[0] for n in nodes if n.op_type == "QuantizeLinear" and n.input[0] in wanted}
     rename, dropped = {}, set()

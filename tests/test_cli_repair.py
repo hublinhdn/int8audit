@@ -131,3 +131,75 @@ def test_bench_includes_repair_hybrids_with_readable_labels(tmp_path, tiny_model
     main(["report", "--config", str(cfg)])
     latency = (tmp_path / "out" / "report.md").read_text().split("## Latency")[1]
     assert "tiny FP32" in latency and "Size (MB)" in latency and ".onnx" not in latency
+
+
+def test_ranking_covers_every_quantized_activation_including_the_output(tmp_path, tiny_model, tiny_data):
+    from int8audit.repair import quantized_activations
+
+    main(["repair", "--config", str(_repair_config(tmp_path, tiny_model, tiny_data))])
+    plan = json.loads((tmp_path / "out" / "repair_tiny.json").read_text())
+    base = next((tmp_path / "out" / "models").glob("*_s1_keepact.onnx"))
+    assert len(plan["ranking"]) == len(quantized_activations(base))
+
+
+def test_changing_n_calib_gets_a_new_ranking_and_separate_rows(tmp_path, tiny_model, tiny_data):
+    main(["repair", "--config", str(_repair_config(tmp_path, tiny_model, tiny_data, n_calib=[8]))])
+    cfg32 = _repair_config(tmp_path, tiny_model, tiny_data, n_calib=[32])
+    main(["repair", "--config", str(cfg32)])
+    assert json.loads((tmp_path / "out" / "repair_tiny.json").read_text())["n_calib"] == 32
+    cfg8 = _repair_config(tmp_path, tiny_model, tiny_data, n_calib=[8])
+    main(["repair", "--config", str(cfg8)])
+    main(["report", "--config", str(cfg8)])
+    rows = {(r["rule"], r["seed"]): r["value"] for r in _rows(tmp_path)
+            if "+keep" in r["rule"] and r["n_calib"] == "8"}
+    repair = (tmp_path / "out" / "report.md").read_text().split("## Repair")[1].split("## Latency")[0]
+    assert "N=8" in repair
+    v0 = sorted(float(v) for (rule, _), v in rows.items() if rule == "minmax+keep0")
+    assert f"{sum(v0) / len(v0):.4f}" in repair
+
+
+def test_bench_ignores_hybrids_of_an_older_model_file(tmp_path, tiny_model, tiny_model_fixed_batch, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data)
+    main(["repair", "--config", str(cfg)])
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data,
+                         models=[{"name": "tiny", "path": str(tiny_model_fixed_batch)}])
+    main(["bench", "--config", str(cfg)])
+    labels = [r["label"] for r in csv.DictReader(open(tmp_path / "out" / "latency.csv"))]
+    assert not [lab for lab in labels if "+keep" in lab]
+
+
+def test_report_names_the_ranking_its_rows_came_from(tmp_path, tiny_model, tiny_data):
+    qdq = _repair_config(tmp_path, tiny_model, tiny_data)
+    main(["repair", "--config", str(qdq)])
+    rnd = _repair_config(tmp_path, tiny_model, tiny_data, repair={**REPAIR, "rank_by": "random"})
+    main(["repair", "--config", str(rnd)])
+    qdq = _repair_config(tmp_path, tiny_model, tiny_data)
+    main(["report", "--config", str(qdq)])
+    assert "ranked by random" not in (tmp_path / "out" / "report.md").read_text()
+
+
+def test_one_model_failing_to_rank_does_not_stop_the_others(tmp_path, tiny_model, tiny_data, monkeypatch):
+    import int8audit.cli as cli
+
+    real = cli.tensor_errors
+    calls = []
+
+    def first_fails(*a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("cannot rank")
+        return real(*a, **k)
+
+    monkeypatch.setattr(cli, "tensor_errors", first_fails)
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data,
+                         models=[{"name": "a", "path": str(tiny_model)}, {"name": "b", "path": str(tiny_model)}])
+    assert main(["repair", "--config", str(cfg)]) == 1
+    assert {r["model"] for r in _rows(tmp_path) if "+keep" in r["rule"]} == {"b"}
+
+
+def test_bench_times_the_repair_starting_point(tmp_path, tiny_model, tiny_data):
+    cfg = _repair_config(tmp_path, tiny_model, tiny_data)
+    main(["repair", "--config", str(cfg)])
+    main(["bench", "--config", str(cfg)])
+    labels = [r["label"] for r in csv.DictReader(open(tmp_path / "out" / "latency.csv"))]
+    assert any(lab.startswith("tiny INT8 minmax+keep0 ") for lab in labels)

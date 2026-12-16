@@ -17,6 +17,7 @@ is measured as task accuracy on the INT8 graph that ONNX Runtime actually runs, 
 | F3 | Configuration checks for settings that silently invalidate a comparison | Is my setup comparing what I think it compares? |
 | F4 | Per-tensor SQNR, isolated and accumulated, computed by ONNX Runtime's `qdq_loss_debug` | Where does the network break? |
 | F5 | Model size and CPU latency, timed round robin | How much smaller and faster is it? |
+| F6 | Training-free repair: keep the worst-quantizing activation tensors in FP32, step by step, and report the smallest hybrid within a drop threshold | INT8 failed; what does fixing it cost? |
 
 Measuring task accuracy with a user metric (F1) and per-tensor error (F4) are offered by other tools as well;
 int8audit uses ONNX Runtime's own quantizer and debugging module for them. What it adds is F2 and F3: every
@@ -54,9 +55,17 @@ An audit is described by a YAML file (see `configs/quickstart.yaml`):
 | `n_calib`, `seeds` | calibration set sizes, and the seeds of the repeated calibration draws |
 | `metric` | a registered metric: `top1`, `top1_imagenette`, `retrieval_map`, or your own |
 | `out` | output folder; `latency` sets `threads`, `rounds`, `iters`, `warmup` |
+| `repair` | optional, for `repair`: `{threshold, steps, rank_by, locate_images, seed}`; `threshold` is the largest acceptable mean drop from FP32; `steps` (default `[1, 2, 4, 8, 16, 32, 64, 128, all]`) are numbers of tensors kept in FP32; `rank_by` is `qdq` (lowest isolated SQNR first, the default), `xmodel`, `order` or `random` |
 
 Commands: `check` (configuration findings only), `sweep` (every rule and size, first seed), `noise` (every
-seed), `locate` (per-tensor SQNR), `bench` (latency), `report`, and `run` (check, noise, bench, report).
+seed), `locate` (per-tensor SQNR), `repair` (the F6 ladder on the first rule and size, every seed), `bench`
+(latency of FP32, INT8 and any repair hybrids already built), `report`, and `run` (check, noise, bench, report).
+
+Repair works on activation tensors, the unit `locate` measures: a tensor is kept in FP32 by removing its
+quantize/dequantize pair, while weights stay INT8. It does not use ONNX Runtime's `nodes_to_exclude`, because a
+tensor shared by several nodes stays quantized when only one of them is excluded. The ladder starts from an INT8
+model quantized with ReLU and Clip nodes kept (ONNX Runtime otherwise folds them into the quantization clamp,
+which repair would then remove).
 Measurements already in `results.csv` for the same model file are skipped; `--overwrite` starts afresh.
 
 ## Extending

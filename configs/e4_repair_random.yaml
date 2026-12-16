@@ -1,0 +1,19 @@
+# E4 baseline: the repair ladder of e4_repair.yaml with the tensors kept in a random order.
+#   int8audit repair --config configs/e4_repair_random.yaml     # the ladder on the first rule (minmax)
+#   int8audit bench  --config configs/e4_repair_random.yaml     # idle machine only: latency of every hybrid
+#   int8audit report --config configs/e4_repair_random.yaml
+models:
+  - {name: efficientnet_b0, path: ../models/efficientnet_b0.onnx}
+  - {name: mobilenet_v3_large, path: ../models/mobilenet_v3_large.onnx}
+data:
+  kind: imagefolder
+  root: ../data/imagenetv2-matched-frequency-format-val
+  preprocess: {resize: 256, crop: 224, interpolation: bilinear}
+split: {pool_size: 2000, seed: 0}
+rules: [minmax]
+n_calib: [256]
+seeds: [1, 2, 3, 4, 5]
+metric: top1
+repair: {threshold: 0.01, steps: [1, 2, 4, 8, 16, 32, 64, 128, all], rank_by: random, locate_images: 32}
+latency: {threads: 1, warmup: 30, iters: 200, rounds: 5}
+out: ../runs/e4_random

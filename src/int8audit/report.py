@@ -22,11 +22,38 @@ MEANING = ("A difference is called real only when it exceeds the noise threshold
            "sampling noise.")
 
 
+REPAIR_MEANING = ("Each step keeps the activation tensors that quantize worst in FP32 (their quantize/dequantize "
+                  "pair is removed; weights stay INT8), in the order shown by the ranking file. Step 0 is the "
+                  "INT8 model the ladder starts from. The chosen step is the smallest whose mean drop from FP32 "
+                  "is within the threshold.")
+
+
+def _repair_lines(sections) -> list[str]:
+    lines = ["", "## Repair", "", REPAIR_MEANING]
+    for sec in sections:
+        lines += ["", f"### {sec['model']} ({sec['rule']}, N={sec['n_calib']}, ranked by {sec['rank_by']})", ""]
+        lines.append(f"Threshold: {sec['threshold']:.4f}")
+        if sec["chosen"] is None:
+            top = max((k for k, _, _ in sec["steps"]), default=0)
+            lines.append(f"Chosen: none (no step is within the threshold, up to {top} of {sec['total']} tensors)")
+        else:
+            lines.append(f"Chosen: {sec['chosen']} of {sec['total']} activation tensors kept in FP32")
+        lines += [""] + _table(["Tensors in FP32", "Draws", "Mean", "SD", "Drop", "Size (MB)", "Within threshold"])
+        for k, res, size in sec["steps"]:
+            drop = sec["fp32"] - res.mean
+            within = "yes" if res.values and drop <= sec["threshold"] else "no"
+            lines.append(_row(k, len(res.values), _fmt(res.mean), _fmt(res.sd), _fmt(drop),
+                              _fmt(size) if size is not None else "n/a", within))
+    return lines
+
+
 def write_report(out_dir, results, comparisons, findings, latencies, env, metric: str | None = None,
-                 fp32: dict | None = None) -> Path:
-    """`comparisons` is a list of (label_a, label_b, Comparison); `latencies` maps model path to Latency;
-    `fp32` maps model name to its FP32 metric value."""
+                 fp32: dict | None = None, sizes: dict | None = None, repair: list | None = None) -> Path:
+    """`comparisons` is a list of (label_a, label_b, Comparison); `latencies` maps a model label to Latency and
+    `sizes` the same labels to file sizes in MB; `fp32` maps model name to its FP32 metric value; `repair` is a
+    list of per-model repair sections (see `_repair_lines`)."""
     fp32 = fp32 or {}
+    sizes = sizes or {}
     lines = ["# int8audit report", ""]
     if metric:
         lines += [f"Metric: {metric}", ""]
@@ -45,11 +72,14 @@ def write_report(out_dir, results, comparisons, findings, latencies, env, metric
         lines.append(_row(a, b, f"{c.diff:+.4f}", f"{c.threshold:.4f}", c.verdict, flips))
     lines += ["", "## Configuration findings", ""]
     lines += [f"- **{f.severity}** `{f.code}`: {f.message}" for f in findings] or ["- none"]
+    if repair:
+        lines += _repair_lines(repair)
     lines += ["", "## Latency", ""]
-    lines += _table(["Model", "Median (ms)", "p95 (ms)", "Round medians (ms)"])
-    for p, lat in latencies.items():
+    lines += _table(["Model", "Size (MB)", "Median (ms)", "p95 (ms)", "Round medians (ms)"])
+    for label, lat in latencies.items():
         rounds = ", ".join(f"{m:.2f}" for m in lat.round_medians)
-        lines.append(_row(Path(p).name, f"{lat.median_ms:.2f}", f"{lat.p95_ms:.2f}", rounds))
+        size = f"{sizes[label]:.2f}" if label in sizes else "n/a"
+        lines.append(_row(label, size, f"{lat.median_ms:.2f}", f"{lat.p95_ms:.2f}", rounds))
     out = Path(out_dir) / "report.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n")

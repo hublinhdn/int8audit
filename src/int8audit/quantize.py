@@ -94,14 +94,21 @@ def _entropy_bins(num_bins: int | None):
 
 
 def quantize(fp32_path, out_path, reader, rule: Rule, per_channel: bool = True,
-             nodes_to_exclude: list[str] | None = None) -> Path:
-    """Quantize `fp32_path` with `rule`, calibrating on `reader`; returns the path of the INT8 model."""
+             nodes_to_exclude: list[str] | None = None, keep_removable_activations: bool = False) -> Path:
+    """Quantize `fp32_path` with `rule`, calibrating on `reader`; returns the path of the INT8 model.
+
+    By default ONNX Runtime drops a ReLU or Clip that follows a quantized node and lets the clamp of the
+    QDQ pair do its work. `keep_removable_activations` keeps those nodes, which repair needs: it removes
+    QDQ pairs, and a ReLU that existed only as a clamp would disappear with them.
+    """
     if rule.method not in _METHODS:
         raise ValueError(f"unknown calibration method {rule.method!r}; expected one of {sorted(_METHODS)}")
     if rule.method == "percentile" and rule.percentile is None:
         raise ValueError(f"rule {rule.name!r} uses percentile calibration but sets no percentile")
     input_spec(fp32_path)
     extra = {"CalibPercentile": rule.percentile} if rule.method == "percentile" else {}
+    if keep_removable_activations:
+        extra["QDQKeepRemovableActivations"] = True
     out_path = Path(out_path)
     with tempfile.TemporaryDirectory() as tmp:
         pre = os.path.join(tmp, "preprocessed.onnx")

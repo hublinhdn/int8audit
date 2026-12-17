@@ -1,5 +1,59 @@
 # Reproducing the published results
 
-To be written before the first release. It will describe two levels: reproducing the evaluation from the
-released models, and reproducing every number from scratch, with the reference platform and the measured
-tolerance for other platforms.
+Every published accuracy, per-tensor SQNR and repair ranking is stored in `expected/`, one folder per example,
+and `verify.sh` re-runs an example from scratch and compares it with that folder file by file.
+`expected/MANIFEST.json` records, for each example, the commit and tag of the code that produced it, the
+machine, the library versions and the SHA-256 of every file.
+
+Latency is not part of `expected/`: it depends on the machine and on its load. `verify.sh --latency` times the
+models and prints the table, without comparing it.
+
+## Levels
+
+| Level | Command | What it checks | Needs |
+|---|---|---|---|
+| Unit tests | `pytest -q` | the package, offline, on a tiny generated model | nothing |
+| Quickstart | `bash verify.sh` | calibration, noise and evaluation end to end, 2 models | Imagenette (99 MB) |
+| One example | `bash verify.sh e4b` | one published example | its data and models |
+| Everything | `bash verify.sh all` | quickstart, E1, E2, E4, E4 random order, E4b | all data and models; many hours |
+
+`verify.sh` ends with `verify.sh: PASS` or `verify.sh: FAIL (...)`, and exits with 0 or 1. For each example it
+prints the largest difference it saw, so a mismatch shows its size.
+
+## Data and models
+
+```bash
+pip install -e .[examples]                          # torch and torchvision, only to export the models
+python scripts/fetch_data.py imagenette --root data  # quickstart
+python scripts/fetch_data.py imagenetv2 --root data  # E1, E3, E4, E4b
+python scripts/export_torchvision.py --out models --models resnet18,mobilenet_v3_large,efficientnet_b0
+python scripts/prepare_cub200.py --cub data/CUB_200_2011 --out data/cub200_test   # E2, CUB-200-2011 by hand
+EMBEDKD=/path/to/embedkd OUT=models/embedkd_d1 bash scripts/export_embedkd.sh     # E2, EmbedKD checkpoints
+```
+
+Every row of a result carries the SHA-256 of the ONNX model it was measured on. If an exported model differs
+from the reference export (another torch version, for instance), `verify.sh` says so by name: the values of
+that model are then not comparable, and the difference lies in the export, not in int8audit.
+
+## Determinism
+
+int8audit seeds every calibration draw and the evaluation subset, so a rerun quantizes the same images and
+evaluates the same images.
+
+1. Same machine, same library versions: the rerun is expected to be identical in every stored digit, and
+   `verify.sh` requires exactly that by default.
+2. Another x86-64 machine: INT8 kernels depend on the instruction set (AVX2, AVX-VNNI, AVX-512 VNNI), so small
+   differences are possible. The difference measured on a second x86-64 machine will be given here, with the
+   tolerance to pass to `verify.sh --tol` and `--tol-db`. Not measured yet.
+3. ARM, including Apple Silicon: ONNX Runtime uses other INT8 kernels. The measured difference will be given
+   here and in KNOWN_ISSUES.md. Not measured yet.
+
+## Recording expected results (maintainers)
+
+```bash
+git tag <tag> && bash verify.sh --record all
+```
+
+`--record` refuses to run with uncommitted changes under `src/`, `configs/` or `scripts/`, runs each example
+into `runs/expected_src/<name>`, and rewrites `expected/<name>` and its entry in `expected/MANIFEST.json`.
+Examples not named keep their entry. Commit `expected/` afterwards.

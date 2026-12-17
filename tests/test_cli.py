@@ -186,3 +186,11 @@ def test_comparison_labels_name_the_calibration_size(tmp_path, tiny_model, tiny_
     assert "tiny minmax N=32" in comps and "tiny minmax N=64" in comps
     # every comparison the report makes is within one size, so the mixed-size warning does not apply
     assert "MISMATCHED_N" not in (tmp_path / "out" / "report.md").read_text()
+
+
+def test_out_option_overrides_the_configured_folder(tmp_path, tiny_model, tiny_data):
+    cfg = _config(tmp_path, tiny_model, tiny_data, rules=["minmax"], seeds=[1])
+    elsewhere = tmp_path / "verify" / "run"
+    assert main(["noise", "--config", str(cfg), "--out", str(elsewhere)]) == 0
+    assert (elsewhere / "results.csv").exists()
+    assert not (tmp_path / "out" / "results.csv").exists()

@@ -18,6 +18,9 @@
 - Repair hybrids store the weights of the nodes they run in FP32 in FP32 (`fold_weights`, default on); before,
   ONNX Runtime dequantized those weights at every run and lost its fast FP32 path, so hybrids ran slower than
   FP32.
+- `verify.sh` and `scripts/expected.py`: re-run the published examples and compare them file by file with
+  `expected/` (accuracy, per-tensor SQNR, repair rankings; latency is printed, not compared); `--out` writes a
+  command's output to another folder.
 - Markdown report, resumable results table keyed by the model file's SHA-256, YAML configuration, command line.
 - Quickstart: on an Apple M1 Pro CPU, `int8audit run` with two models, three rules and three draws on 1,000
   evaluation images took about 4 minutes (measured on ImageNetV2 images with the same configuration shape).

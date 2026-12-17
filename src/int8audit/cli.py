@@ -409,9 +409,12 @@ def main(argv=None) -> int:
     ap.add_argument("--config", required=True)
     ap.add_argument("--overwrite", action="store_true",
                     help="with a measuring command: discard earlier results and cached models first")
+    ap.add_argument("--out", help="write to this folder instead of the configuration's 'out' (used by verify.sh)")
     args = ap.parse_args(argv)
     try:
         cfg = load_config(args.config)
+        if args.out:
+            cfg.out = Path(args.out).resolve()
         _validate_models(cfg)
         if args.command == "repair" and cfg.repair is None:
             raise ValueError("the repair command needs a 'repair' block in the configuration (at least a threshold)")

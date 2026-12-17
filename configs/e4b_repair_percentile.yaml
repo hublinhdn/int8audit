@@ -1,0 +1,22 @@
+# E4b: the workflow a user would follow. Pick the best calibration rule first (E1, E4: percentile99.99), then
+# repair what is left of the drop with the F6 ladder, starting from that rule instead of MinMax. Same models,
+# data, split and draws as E4.
+#   int8audit noise  --config configs/e4b_repair_percentile.yaml     # the plain rules, for the comparison
+#   int8audit repair --config configs/e4b_repair_percentile.yaml     # the ladder on the first rule (percentile99.99)
+#   int8audit bench  --config configs/e4b_repair_percentile.yaml     # idle machine only: latency of every hybrid
+#   int8audit report --config configs/e4b_repair_percentile.yaml
+models:
+  - {name: efficientnet_b0, path: ../models/efficientnet_b0.onnx}
+  - {name: mobilenet_v3_large, path: ../models/mobilenet_v3_large.onnx}
+data:
+  kind: imagefolder
+  root: ../data/imagenetv2-matched-frequency-format-val
+  preprocess: {resize: 256, crop: 224, interpolation: bilinear}
+split: {pool_size: 2000, seed: 0}
+rules: [percentile99.99, minmax]
+n_calib: [256]
+seeds: [1, 2, 3, 4, 5]
+metric: top1
+repair: {threshold: 0.01, steps: [1, 2, 4, 8, 16, 32, 64, 128, all], rank_by: qdq, locate_images: 32}
+latency: {threads: 1, warmup: 30, iters: 200, rounds: 5}
+out: ../runs/e4b

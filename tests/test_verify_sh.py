@@ -71,3 +71,13 @@ def test_record_refuses_uncommitted_changes(tmp_path, tiny_model, tiny_data):
     rec = _verify(repo, "--record", "quickstart")
     assert rec.returncode == 2
     assert "commit the changes" in rec.stderr
+
+
+def test_clean_removes_the_quantized_models_but_keeps_the_results(tmp_path, tiny_model, tiny_data):
+    repo = _repo(tmp_path, tiny_model, tiny_data)
+    assert _verify(repo, "--record", "quickstart").returncode == 0
+    assert (repo / "runs" / "expected_src" / "quickstart" / "models").is_dir()
+    ok = _verify(repo, "--clean", "quickstart")
+    assert ok.returncode == 0, ok.stdout + ok.stderr
+    out = repo / "runs" / "verify" / "quickstart"
+    assert (out / "results.csv").exists() and not (out / "models").exists()

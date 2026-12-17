@@ -6,6 +6,7 @@
 #   bash verify.sh all                # quickstart e1 e2 e4 e4_random e4b (many hours)
 #   bash verify.sh --latency e4b      # also time the models (needs an otherwise idle machine)
 #   bash verify.sh --tol 0.002 e1     # accept accuracy differences up to 0.002 (another machine)
+#   bash verify.sh --clean all        # delete each example's quantized models once it is done (saves disk)
 #   bash verify.sh --record all       # maintainers: rewrite expected/<name> from a clean, committed checkout
 #
 # Each experiment is run from scratch into runs/verify/<name> (removed first), with the same commands as in
@@ -22,7 +23,7 @@ if [ -x .venv/bin/int8audit ]; then
 else
   INT8AUDIT=${INT8AUDIT:-int8audit}; PYTHON=${PYTHON:-python3}
 fi
-TOL=0 TOL_DB=0 LATENCY=0 RECORD=0
+TOL=0 TOL_DB=0 LATENCY=0 RECORD=0 CLEAN=0
 NAMES=()
 while [ $# -gt 0 ]; do
   case $1 in
@@ -30,7 +31,8 @@ while [ $# -gt 0 ]; do
     --tol-db) TOL_DB=$2; shift ;;
     --latency) LATENCY=1 ;;
     --record) RECORD=1 ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --clean) CLEAN=1 ;;
+    -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     all) NAMES+=(quickstart e1 e2 e4 e4_random e4b) ;;
     quickstart|e1|e2|e3|e4|e4_random|e4b) NAMES+=("$1") ;;
     *) echo "verify.sh: unknown argument '$1' (see --help)" >&2; exit 2 ;;
@@ -91,6 +93,7 @@ for name in "${NAMES[@]}"; do
     "$INT8AUDIT" bench --config "$cfg" --out "$out" && "$INT8AUDIT" report --config "$cfg" --out "$out" \
       && { column -s, -t < "$out/latency.csv" 2>/dev/null || cat "$out/latency.csv"; }
   fi
+  [ $CLEAN -eq 1 ] && rm -rf "$out/models"
   if [ $RECORD -eq 1 ]; then
     [ $ok -eq 1 ] || FAILED+=("$name")
   elif [ "$name" = e3 ]; then

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "int8audit: task-level auditing of 8-bit post-training quantization of ONNX models"
-version: 0.0.1.dev0
+version: 1.0.0
 license: MIT
 repository-code: "https://github.com/hublinhdn/int8audit"
 keywords:

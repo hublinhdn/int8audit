@@ -1,0 +1,23 @@
+# E4c: F6 on a retrieval model, the E2 teacher (EmbedKD ResNet-50 on CUB-200-2011, leave-one-out mAP).
+# Its MinMax drop (0.062 mAP) comes with only 3 tensors under 20 dB, so it tests the ladder on a plain
+# convolutional network, where E4 and E4b test it on two depthwise classifiers. Same data, split and draws
+# as E2 (see configs/e2_retrieval_cub.yaml for how to prepare them).
+#   int8audit check  --config configs/e4c_repair_retrieval.yaml
+#   int8audit noise  --config configs/e4c_repair_retrieval.yaml     # the plain rules, for the comparison
+#   int8audit repair --config configs/e4c_repair_retrieval.yaml     # the ladder on the first rule (minmax)
+#   int8audit bench  --config configs/e4c_repair_retrieval.yaml     # idle machine only: latency of every hybrid
+#   int8audit report --config configs/e4c_repair_retrieval.yaml
+models:
+  - {name: teacher_resnet50, path: ../models/embedkd_d1/teacher_resnet50.onnx}
+data:
+  kind: imagefolder
+  root: ../data/cub200_test
+  preprocess: {resize: 224, crop: 224, interpolation: bilinear, mode: squash}
+split: {pool_size: 1500, seed: 0}
+rules: [minmax, percentile99.99]
+n_calib: [256]
+seeds: [1, 2, 3, 4, 5]
+metric: retrieval_map
+repair: {threshold: 0.01, steps: [1, 2, 3, 4, 8, 16, 32, 64, all], rank_by: qdq, locate_images: 32}
+latency: {threads: 1, warmup: 30, iters: 200, rounds: 5}
+out: ../runs/e4c

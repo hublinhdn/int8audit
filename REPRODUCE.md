@@ -15,7 +15,7 @@ models and prints the table, without comparing it.
 | Unit tests | `pytest -q` | the package, offline, on a tiny generated model | nothing |
 | Quickstart | `bash verify.sh` | calibration, noise and evaluation end to end, 2 models | Imagenette (99 MB) |
 | One example | `bash verify.sh e4b` | one published example | its data and models |
-| Everything | `bash verify.sh all` | quickstart, E1, E2, E4, E4 random order, E4b | all data and models; many hours |
+| Everything | `bash verify.sh all` | quickstart, E1, E2, E4, E4 random order, E4b, E4c | all data and models; many hours |
 
 `verify.sh` ends with `verify.sh: PASS` or `verify.sh: FAIL (...)`, and exits with 0 or 1. For each example it
 prints the largest difference it saw, so a mismatch shows its size.
@@ -27,8 +27,8 @@ pip install -e .[examples]                          # torch and torchvision, onl
 python scripts/fetch_data.py imagenette --root data  # quickstart
 python scripts/fetch_data.py imagenetv2 --root data  # E1, E3, E4, E4b
 python scripts/export_torchvision.py --out models --models resnet18,mobilenet_v3_large,efficientnet_b0
-python scripts/prepare_cub200.py --cub data/CUB_200_2011 --out data/cub200_test   # E2, CUB-200-2011 by hand
-EMBEDKD=/path/to/embedkd OUT=models/embedkd_d1 bash scripts/export_embedkd.sh     # E2, EmbedKD checkpoints
+python scripts/prepare_cub200.py --cub data/CUB_200_2011 --out data/cub200_test   # E2, E4c, CUB-200-2011 by hand
+EMBEDKD=/path/to/embedkd OUT=models/embedkd_d1 bash scripts/export_embedkd.sh     # E2, E4c, EmbedKD checkpoints
 ```
 
 Every row of a result carries the SHA-256 of the ONNX model it was measured on. If an exported model differs

@@ -3,7 +3,7 @@
 #
 #   bash verify.sh                    # the quickstart only (a few minutes, CPU)
 #   bash verify.sh e4b                # one experiment
-#   bash verify.sh all                # quickstart e1 e2 e4 e4_random e4b (many hours)
+#   bash verify.sh all                # quickstart e1 e2 e4 e4_random e4b e4c (many hours)
 #   bash verify.sh --latency e4b      # also time the models (needs an otherwise idle machine)
 #   bash verify.sh --tol 0.002 e1     # accept accuracy differences up to 0.002 (another machine)
 #   bash verify.sh --clean all        # delete each example's quantized models once it is done (saves disk)
@@ -33,8 +33,8 @@ while [ $# -gt 0 ]; do
     --record) RECORD=1 ;;
     --clean) CLEAN=1 ;;
     -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    all) NAMES+=(quickstart e1 e2 e4 e4_random e4b) ;;
-    quickstart|e1|e2|e3|e4|e4_random|e4b) NAMES+=("$1") ;;
+    all) NAMES+=(quickstart e1 e2 e4 e4_random e4b e4c) ;;
+    quickstart|e1|e2|e3|e4|e4_random|e4b|e4c) NAMES+=("$1") ;;
     *) echo "verify.sh: unknown argument '$1' (see --help)" >&2; exit 2 ;;
   esac
   shift
@@ -50,6 +50,7 @@ config_of() {
     e4) echo configs/e4_repair.yaml ;;
     e4_random) echo configs/e4_repair_random.yaml ;;
     e4b) echo configs/e4b_repair_percentile.yaml ;;
+    e4c) echo configs/e4c_repair_retrieval.yaml ;;
   esac
 }
 
@@ -59,7 +60,7 @@ commands_of() {
     quickstart|e1) echo "check noise" ;;
     e2) echo "check noise locate" ;;
     e3) echo "check" ;;
-    e4|e4b) echo "check noise repair" ;;
+    e4|e4b|e4c) echo "check noise repair" ;;
     e4_random) echo "check repair" ;;
   esac
 }

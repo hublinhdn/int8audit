@@ -81,3 +81,18 @@ def test_clean_removes_the_quantized_models_but_keeps_the_results(tmp_path, tiny
     assert ok.returncode == 0, ok.stdout + ok.stderr
     out = repo / "runs" / "verify" / "quickstart"
     assert (out / "results.csv").exists() and not (out / "models").exists()
+
+
+def test_the_retrieval_repair_example_is_a_known_name(tmp_path, tiny_model, tiny_data):
+    repo = _repo(tmp_path, tiny_model, tiny_data)
+    res = _verify(repo, "e4c")
+    assert "unknown argument" not in res.stderr
+    assert "MANIFEST.json is missing" in res.stderr
+
+
+def test_every_configuration_named_in_verify_sh_exists():
+    import re
+    text = (ROOT / "verify.sh").read_text()
+    paths = re.findall(r"echo (configs/\S+\.yaml)", text)
+    assert "configs/e4c_repair_retrieval.yaml" in paths
+    assert [p for p in paths if not (ROOT / p).is_file()] == []

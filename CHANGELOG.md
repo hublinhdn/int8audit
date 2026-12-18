@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- E4c: F6 repair on the E2 retrieval teacher (EmbedKD ResNet-50, CUB-200-2011), `configs/e4c_repair_retrieval.yaml`, in `verify.sh all`.
+
 - Calibration rules (MinMax, percentile, entropy with default or 2048 bins), seeded calibration draws and a
   calibration pool disjoint from the evaluation images.
 - Calibration noise floor over repeated draws and noise-aware comparison of two INT8 results.

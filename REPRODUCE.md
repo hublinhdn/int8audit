@@ -51,8 +51,10 @@ The model files themselves are pinned by their SHA-256 in `results.csv`.
 3. ARM, including Apple Silicon: ONNX Runtime uses other INT8 kernels. Measured on an Apple M1 Pro
    (macOS, Python 3.13, the same library versions as `requirements.lock`, the same model files and images)
    against the x86 reference, for `quickstart`, `e1` and `e4b`: FP32 results identical; INT8 accuracy up to
-   0.00475 apart on a single calibration draw, and at most 0.00185 apart once averaged over the five draws of
-   a cell, well inside the spread between draws; per-tensor SQNR of the repair ranking up to 1.0 dB apart
+   0.00475 apart on a single calibration draw. Averaged over the draws of a cell, the difference was at most
+   0.00185 in `e1`, well inside the spread between its draws (median standard deviation 0.008), and at most
+   0.00213 in `e4b`, as large as the spread between draws of its percentile ladders; per-tensor SQNR of the
+   repair ranking up to 1.0 dB apart
    (median 0.01 to 0.03 dB), which reorders tensors with nearly equal SQNR. The tensors kept in FP32 were the
    same at every repair step up to 64; at 128, 127 of 128. To check on such a machine:
 

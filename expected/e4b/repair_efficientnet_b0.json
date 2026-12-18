@@ -1,0 +1,1452 @@
+{
+ "model": "efficientnet_b0",
+ "model_sha256": "4214420db4da76eb8459ae3f11dc1ff4b8e1d924aee180c71ffb12d3fc60e27d",
+ "repair_signature": "03a85ae9e347c8a2",
+ "rule": "percentile99.99",
+ "n_calib": 256,
+ "rank_by": "qdq",
+ "locate_images": 32,
+ "seed": 0,
+ "ranking": [
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 18.574067444050364,
+   "xmodel_sqnr_db": 4.120239534872329,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 19.526543214035968,
+   "xmodel_sqnr_db": 3.7935385559310375,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 20.05005192503826,
+   "xmodel_sqnr_db": 4.450362005423123,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 22.127699676246706,
+   "xmodel_sqnr_db": 3.064172814904436,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 23.052680166441114,
+   "xmodel_sqnr_db": 4.744414276719901,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 23.063309501495056,
+   "xmodel_sqnr_db": 4.286094055656664,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 24.41203966660032,
+   "xmodel_sqnr_db": 8.671017091244568,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 24.66405929581098,
+   "xmodel_sqnr_db": 3.6612933943982573,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 25.16401269309794,
+   "xmodel_sqnr_db": 5.6670123048876295,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 25.533756038133674,
+   "xmodel_sqnr_db": 5.201634526390487,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 25.59161194554536,
+   "xmodel_sqnr_db": 6.295164572817841,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 25.75125344156753,
+   "xmodel_sqnr_db": 4.987570193885325,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 25.823482310397733,
+   "xmodel_sqnr_db": 6.9867888736041355,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 26.223883636597762,
+   "xmodel_sqnr_db": 8.748949209854429,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 26.95385549152774,
+   "xmodel_sqnr_db": 7.513008074832301,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 27.16277350462746,
+   "xmodel_sqnr_db": 11.288816280112567,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 27.408368159449257,
+   "xmodel_sqnr_db": 0.9615852113567592,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 27.425607232274196,
+   "xmodel_sqnr_db": 8.925238526489581,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 27.592757722518577,
+   "xmodel_sqnr_db": 7.21439522638172,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 27.67335172600838,
+   "xmodel_sqnr_db": 7.13550840915076,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 27.699132533297316,
+   "xmodel_sqnr_db": 6.860558117037217,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 27.802991836576084,
+   "xmodel_sqnr_db": 4.747365292451845,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 28.18510393545861,
+   "xmodel_sqnr_db": 5.572167836407061,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 28.56481755993031,
+   "xmodel_sqnr_db": 9.290800136517865,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 28.65215090368867,
+   "xmodel_sqnr_db": 9.457676503215676,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 29.057581722614444,
+   "xmodel_sqnr_db": 9.074611133702565,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 29.261094524065854,
+   "xmodel_sqnr_db": 7.052332662101531,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.0/features.0.0/Conv_output_0",
+   "qdq_sqnr_db": 29.37213369190733,
+   "xmodel_sqnr_db": 29.26838419863888,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 29.72322365320413,
+   "xmodel_sqnr_db": 4.617583775536463,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 30.590487847508662,
+   "xmodel_sqnr_db": 5.886470153866482,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 30.59734936778037,
+   "xmodel_sqnr_db": 6.455197624062713,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 31.00014464123354,
+   "xmodel_sqnr_db": 7.912486410819836,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 31.10627041987086,
+   "xmodel_sqnr_db": 3.5484221153203936,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 31.123154906410345,
+   "xmodel_sqnr_db": 5.115925643899272,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 31.151658893417448,
+   "xmodel_sqnr_db": 8.387793737782207,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 31.308225309062642,
+   "xmodel_sqnr_db": 16.724980816313277,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 31.532206938444496,
+   "xmodel_sqnr_db": 4.730279034397138,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 31.776683017249763,
+   "xmodel_sqnr_db": 6.4620370684519095,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 31.828205057624423,
+   "xmodel_sqnr_db": 5.169974008385571,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 31.909720415892792,
+   "xmodel_sqnr_db": 3.220522315808113,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/features.8.2/Mul_output_0",
+   "qdq_sqnr_db": 32.06767742918974,
+   "xmodel_sqnr_db": 2.4480032578434114,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 32.07284476011482,
+   "xmodel_sqnr_db": 2.9144470732027807,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 32.144516121654654,
+   "xmodel_sqnr_db": 9.88532543276081,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 32.25022042642871,
+   "xmodel_sqnr_db": 4.596092523250872,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 32.370520832933416,
+   "xmodel_sqnr_db": 5.117211392506588,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 32.439008570522525,
+   "xmodel_sqnr_db": 9.90402995685778,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 32.44214142930235,
+   "xmodel_sqnr_db": 6.324237333035541,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 32.49192063294818,
+   "xmodel_sqnr_db": 4.8314779781726305,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 32.58804466655461,
+   "xmodel_sqnr_db": 6.334407030724019,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 32.69471047104617,
+   "xmodel_sqnr_db": 3.406527222781558,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 32.74529009420956,
+   "xmodel_sqnr_db": 3.805358342826903,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 32.75854886275168,
+   "xmodel_sqnr_db": 10.176347009071236,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 32.84693477602649,
+   "xmodel_sqnr_db": 3.6170660757765614,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 32.95676082146962,
+   "xmodel_sqnr_db": 5.56832367838204,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 33.091338144868885,
+   "xmodel_sqnr_db": 6.690516234161273,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 33.24186548237578,
+   "xmodel_sqnr_db": 7.0423764490738625,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 33.43984619340606,
+   "xmodel_sqnr_db": 9.029318831529007,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 33.501035404605865,
+   "xmodel_sqnr_db": 6.848386971586371,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 33.53637746210664,
+   "xmodel_sqnr_db": 7.360634976422775,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 33.563049447581236,
+   "xmodel_sqnr_db": 5.406634611148609,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 33.71712652540036,
+   "xmodel_sqnr_db": 10.185235882166232,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 33.74390440362496,
+   "xmodel_sqnr_db": 3.59501074088979,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 33.92341970427224,
+   "xmodel_sqnr_db": 18.6661013294738,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 33.97543038447877,
+   "xmodel_sqnr_db": 9.492357044047948,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 34.213130676666104,
+   "xmodel_sqnr_db": 5.4945299773501945,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.0/features.0.2/Mul_output_0",
+   "qdq_sqnr_db": 34.43331035909533,
+   "xmodel_sqnr_db": 26.23187070897073,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 34.67574219236075,
+   "xmodel_sqnr_db": 9.825022833393994,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 34.79700088864761,
+   "xmodel_sqnr_db": 9.635806621590554,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 34.845728040659566,
+   "xmodel_sqnr_db": 6.844244197075517,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.2/block.2.0/Conv_output_0",
+   "qdq_sqnr_db": 34.90516518768351,
+   "xmodel_sqnr_db": 7.359405831319861,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 34.997935475361956,
+   "xmodel_sqnr_db": 4.712135343463365,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 35.12566342990498,
+   "xmodel_sqnr_db": 9.276939834423125,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 35.18774822764458,
+   "xmodel_sqnr_db": 7.584303808619173,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 35.219820888174716,
+   "xmodel_sqnr_db": 8.336042462691378,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 35.26784917416562,
+   "xmodel_sqnr_db": 10.108025296630274,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 35.34437405864617,
+   "xmodel_sqnr_db": 6.738423137823318,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 35.47235984209881,
+   "xmodel_sqnr_db": 9.86880270749917,
+   "measured_after": ""
+  },
+  {
+   "tensor": "logits",
+   "qdq_sqnr_db": 35.63249033118639,
+   "xmodel_sqnr_db": 3.3113900792085977,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 35.64327707803753,
+   "xmodel_sqnr_db": 8.600952320405176,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 35.718259110480375,
+   "xmodel_sqnr_db": 8.245281529257776,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 35.75398088663919,
+   "xmodel_sqnr_db": 11.287314973291407,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 35.765744977385204,
+   "xmodel_sqnr_db": 8.941886056173127,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 35.898274707103255,
+   "xmodel_sqnr_db": 5.035106284647114,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 35.93977341828378,
+   "xmodel_sqnr_db": 10.978644081122248,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 35.9516023916765,
+   "xmodel_sqnr_db": 4.218679892246629,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 36.00791800288477,
+   "xmodel_sqnr_db": 5.1578675169908825,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 36.14942940119516,
+   "xmodel_sqnr_db": 6.947904721581642,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/Add_output_0",
+   "qdq_sqnr_db": 36.214989410258084,
+   "xmodel_sqnr_db": 5.110179963688015,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 36.367822993254805,
+   "xmodel_sqnr_db": 6.989579773863106,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 36.53206778362791,
+   "xmodel_sqnr_db": 7.353995525539632,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 36.635909157702656,
+   "xmodel_sqnr_db": 6.718489490739539,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 36.70099143492581,
+   "xmodel_sqnr_db": 6.819959852135526,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 36.715325305847124,
+   "xmodel_sqnr_db": 8.234276712074434,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/Add_output_0",
+   "qdq_sqnr_db": 36.75210241037377,
+   "xmodel_sqnr_db": 5.068476306093079,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/Add_output_0",
+   "qdq_sqnr_db": 36.963027508911765,
+   "xmodel_sqnr_db": 5.840214026712536,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 36.97815202994722,
+   "xmodel_sqnr_db": 9.218880775623395,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/features.8.0/Conv_output_0",
+   "qdq_sqnr_db": 37.078822721208276,
+   "xmodel_sqnr_db": 6.850015294177291,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/Add_output_0",
+   "qdq_sqnr_db": 37.20854141752539,
+   "xmodel_sqnr_db": 5.027487997516352,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 37.22667437944432,
+   "xmodel_sqnr_db": 7.164865491639661,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 37.58584516464414,
+   "xmodel_sqnr_db": 9.568351713480197,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 37.602095481318294,
+   "xmodel_sqnr_db": 8.457622896042,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 37.62104270876911,
+   "xmodel_sqnr_db": 8.050185185933376,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 37.71240298397845,
+   "xmodel_sqnr_db": 7.260340275130002,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 37.74340001771633,
+   "xmodel_sqnr_db": 18.01682206933148,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 37.90357117426224,
+   "xmodel_sqnr_db": 3.0066770285586015,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 38.00367079565229,
+   "xmodel_sqnr_db": 8.181482764731506,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 38.034433517062276,
+   "xmodel_sqnr_db": 5.170237229092476,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/Add_output_0",
+   "qdq_sqnr_db": 38.24912697443202,
+   "xmodel_sqnr_db": 5.0610763142072415,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/Add_output_0",
+   "qdq_sqnr_db": 38.39275633119231,
+   "xmodel_sqnr_db": 5.0622360859549955,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 38.40706631947529,
+   "xmodel_sqnr_db": 8.382200371384458,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 38.42805637964544,
+   "xmodel_sqnr_db": 4.451632920382339,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 38.556833047841025,
+   "xmodel_sqnr_db": 3.832784211618568,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/Add_output_0",
+   "qdq_sqnr_db": 38.79801471675849,
+   "xmodel_sqnr_db": 4.79091956905857,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 38.87080760707731,
+   "xmodel_sqnr_db": 4.725604237630703,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/Add_output_0",
+   "qdq_sqnr_db": 38.95742534270723,
+   "xmodel_sqnr_db": 3.9569327296317995,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/Add_output_0",
+   "qdq_sqnr_db": 39.001826465599756,
+   "xmodel_sqnr_db": 4.071776158623716,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 39.07330598439846,
+   "xmodel_sqnr_db": 8.094448131062828,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 39.080715549361706,
+   "xmodel_sqnr_db": 12.03115440597018,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 39.09552824578057,
+   "xmodel_sqnr_db": 15.910602270112372,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 39.0959569776867,
+   "xmodel_sqnr_db": 9.330807439147438,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 39.465358209054706,
+   "xmodel_sqnr_db": 7.966914221998541,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 39.616162246029845,
+   "xmodel_sqnr_db": 9.65024841902457,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 39.70998328300993,
+   "xmodel_sqnr_db": 11.339026082285793,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 39.77003889798338,
+   "xmodel_sqnr_db": 8.576099317890067,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 39.77992035509972,
+   "xmodel_sqnr_db": 8.74117149107208,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 39.849746512122906,
+   "xmodel_sqnr_db": 8.821693889597649,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 40.375839262072034,
+   "xmodel_sqnr_db": 10.762644017898872,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 40.38372969095285,
+   "xmodel_sqnr_db": 12.25193945718659,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 40.52892045063692,
+   "xmodel_sqnr_db": 10.487282966245528,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 40.56540013953014,
+   "xmodel_sqnr_db": 14.574839160285782,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 40.59518537230418,
+   "xmodel_sqnr_db": 13.20322870179999,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.0/block.0.2/Mul_output_0",
+   "qdq_sqnr_db": 40.71154914566529,
+   "xmodel_sqnr_db": 9.491301669728594,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 40.756875725988245,
+   "xmodel_sqnr_db": 10.742237522801556,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 40.78749136687393,
+   "xmodel_sqnr_db": 8.567845491445564,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.1/Mul_output_0",
+   "qdq_sqnr_db": 40.9099692837064,
+   "xmodel_sqnr_db": 21.36136482439312,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.1/block.1.2/Mul_output_0",
+   "qdq_sqnr_db": 41.052022194731485,
+   "xmodel_sqnr_db": 11.97999319752132,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 41.14261835550102,
+   "xmodel_sqnr_db": 11.508583543694291,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 41.24448150451545,
+   "xmodel_sqnr_db": 16.647421966203805,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 41.26211634266568,
+   "xmodel_sqnr_db": 10.315028019509317,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 41.27061979763164,
+   "xmodel_sqnr_db": 9.078101358473742,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 41.66255277479547,
+   "xmodel_sqnr_db": 8.667567782106225,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 41.680420331878935,
+   "xmodel_sqnr_db": 13.39160691466329,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 42.22991425249286,
+   "xmodel_sqnr_db": 8.462986581161466,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 42.242976630518726,
+   "xmodel_sqnr_db": 13.499543848801185,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 42.287864647918795,
+   "xmodel_sqnr_db": 13.033822330634363,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 42.64840534157948,
+   "xmodel_sqnr_db": 12.048993182903448,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 43.05669424417048,
+   "xmodel_sqnr_db": 9.361208410830297,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 43.31723015364675,
+   "xmodel_sqnr_db": 10.377101102165776,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 43.363518837193844,
+   "xmodel_sqnr_db": 13.330074610836945,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 43.39496743642443,
+   "xmodel_sqnr_db": 8.82372619134339,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 43.46394685202091,
+   "xmodel_sqnr_db": 8.937603572857192,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 43.627536023693246,
+   "xmodel_sqnr_db": 14.794538336133394,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 43.711585025808226,
+   "xmodel_sqnr_db": 17.20527468539798,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 43.76147843939968,
+   "xmodel_sqnr_db": 12.836120891370204,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 43.87808918489826,
+   "xmodel_sqnr_db": 28.69070769959718,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 43.963329361853205,
+   "xmodel_sqnr_db": 12.516182135885117,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 44.583126628577034,
+   "xmodel_sqnr_db": 16.090291773455863,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 44.61305490673883,
+   "xmodel_sqnr_db": 11.51138768121289,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 45.79580128577339,
+   "xmodel_sqnr_db": 13.899992822908649,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 46.66456484958603,
+   "xmodel_sqnr_db": 14.961446618048125,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 46.67484826173607,
+   "xmodel_sqnr_db": 12.339531327933617,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 46.924316990454315,
+   "xmodel_sqnr_db": 9.751408765598434,
+   "measured_after": ""
+  },
+  {
+   "tensor": "input",
+   "qdq_sqnr_db": 47.10991362020564,
+   "xmodel_sqnr_db": 47.10991362020564,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 47.16661875614987,
+   "xmodel_sqnr_db": 12.970311655927285,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 47.17305303539021,
+   "xmodel_sqnr_db": 12.531103761813839,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.1/fc1/Conv_output_0",
+   "qdq_sqnr_db": 47.36061921606729,
+   "xmodel_sqnr_db": 26.37230112804926,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 47.45577768279415,
+   "xmodel_sqnr_db": 21.648677544515827,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 47.7302133552843,
+   "xmodel_sqnr_db": 5.791361046721844,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 48.012840066541756,
+   "xmodel_sqnr_db": 12.50465847897897,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.1/fc2/Conv_output_0",
+   "qdq_sqnr_db": 48.51459076103481,
+   "xmodel_sqnr_db": 43.720305846549444,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 48.651077550169845,
+   "xmodel_sqnr_db": 15.531881920653445,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 49.070128333179994,
+   "xmodel_sqnr_db": 4.51723903170354,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 49.638305169913735,
+   "xmodel_sqnr_db": 12.143639198905412,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 49.77711745483488,
+   "xmodel_sqnr_db": 38.70992667520835,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/features.8.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 49.7953299094779,
+   "xmodel_sqnr_db": 5.513028616414911,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 49.89289402304087,
+   "xmodel_sqnr_db": 6.915936907845007,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.1/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 49.94036893323922,
+   "xmodel_sqnr_db": 19.665094174054772,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.1/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 50.090585314757874,
+   "xmodel_sqnr_db": 30.134889415724654,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 50.45816440643187,
+   "xmodel_sqnr_db": 12.617014357079748,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.20198797246168,
+   "xmodel_sqnr_db": 10.645141286721964,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 51.40088079162781,
+   "xmodel_sqnr_db": 5.693475629161778,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.40508799537151,
+   "xmodel_sqnr_db": 14.42394574964396,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.4342114579363,
+   "xmodel_sqnr_db": 10.927951744518936,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.54649530296545,
+   "xmodel_sqnr_db": 12.733265600790082,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.6751138296498,
+   "xmodel_sqnr_db": 12.20097428743042,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.71234256869948,
+   "xmodel_sqnr_db": 10.573108357558576,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.797064757421936,
+   "xmodel_sqnr_db": 11.30975668603831,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.92579139985802,
+   "xmodel_sqnr_db": 13.421967037082926,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 51.960156772177726,
+   "xmodel_sqnr_db": 17.18152793695698,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 52.01138706464385,
+   "xmodel_sqnr_db": 13.858729858439993,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 52.02332551392441,
+   "xmodel_sqnr_db": 16.934151147612827,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 52.24896239135685,
+   "xmodel_sqnr_db": 13.609431744441823,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.2/activation/Mul_output_0",
+   "qdq_sqnr_db": 52.36007213990693,
+   "xmodel_sqnr_db": 8.084699703984029,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 52.36432801969232,
+   "xmodel_sqnr_db": 10.004177819228225,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 52.611284771949386,
+   "xmodel_sqnr_db": 11.278455425135363,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 52.727580755489605,
+   "xmodel_sqnr_db": 10.2673593095135,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.007019168507945,
+   "xmodel_sqnr_db": 11.293656072327583,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.110882451837625,
+   "xmodel_sqnr_db": 13.56299435126523,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.23130197298909,
+   "xmodel_sqnr_db": 14.35223613437489,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 53.43374280174701,
+   "xmodel_sqnr_db": 14.11333039976347,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.577068490837846,
+   "xmodel_sqnr_db": 22.651308630990272,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.62439454657939,
+   "xmodel_sqnr_db": 23.977407328220906,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.6549129530095,
+   "xmodel_sqnr_db": 13.973089902381822,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.1/activation/Mul_output_0",
+   "qdq_sqnr_db": 53.87129955565293,
+   "xmodel_sqnr_db": 22.869983856348725,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.95074520762854,
+   "xmodel_sqnr_db": 13.985272766157873,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 53.9923948091503,
+   "xmodel_sqnr_db": 12.467652491511917,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 54.01351038588118,
+   "xmodel_sqnr_db": 16.238534442237313,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 54.169359451187745,
+   "xmodel_sqnr_db": 11.937058984904208,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/features.7.0/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 54.332332076592564,
+   "xmodel_sqnr_db": 15.044287004487341,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 54.72513101457952,
+   "xmodel_sqnr_db": 15.053242746307534,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 54.8881050839546,
+   "xmodel_sqnr_db": 16.1141460881803,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.06285369510144,
+   "xmodel_sqnr_db": 19.458318758449135,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.242574115402846,
+   "xmodel_sqnr_db": 16.676517237699994,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.43313362438779,
+   "xmodel_sqnr_db": 13.38783380006424,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.1/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.49051038476735,
+   "xmodel_sqnr_db": 47.38634290271178,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.51157525197782,
+   "xmodel_sqnr_db": 12.159947540766451,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.53078280996569,
+   "xmodel_sqnr_db": 15.04240357113779,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.1/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.564864414764266,
+   "xmodel_sqnr_db": 22.838024524133253,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.82778145505607,
+   "xmodel_sqnr_db": 12.573340414971083,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.88290123409269,
+   "xmodel_sqnr_db": 44.041187665339166,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.3/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.91537006019246,
+   "xmodel_sqnr_db": 14.098679106151655,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.0/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.97080608065958,
+   "xmodel_sqnr_db": 18.556382338582612,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.2/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 55.97085582055087,
+   "xmodel_sqnr_db": 14.062127408063818,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.2/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.2774754473703,
+   "xmodel_sqnr_db": 17.811520520615495,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.2/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.30220999256639,
+   "xmodel_sqnr_db": 11.30821956335595,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.31863526616896,
+   "xmodel_sqnr_db": 19.878201659975968,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.53814482837198,
+   "xmodel_sqnr_db": 10.51129536136192,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.0/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.81577616534615,
+   "xmodel_sqnr_db": 13.60870302794176,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.1/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.863500880406676,
+   "xmodel_sqnr_db": 12.387743407048351,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.90179115234642,
+   "xmodel_sqnr_db": 22.81872646029374,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.1/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 56.993378599976616,
+   "xmodel_sqnr_db": 18.972088773700357,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 57.04820142924386,
+   "xmodel_sqnr_db": 14.07894774951411,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/features.3.0/block/block.1/block.1.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 57.23694196366292,
+   "xmodel_sqnr_db": 16.262454393430925,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/features.4.1/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 57.37590196317852,
+   "xmodel_sqnr_db": 16.525901022298545,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/features.6.0/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 57.43605279513076,
+   "xmodel_sqnr_db": 40.92770800570764,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/features.2.0/block/block.2/scale_activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 57.59439888167246,
+   "xmodel_sqnr_db": 32.05971856616793,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/features.5.1/block/block.2/activation/Sigmoid_output_0",
+   "qdq_sqnr_db": 57.723788731455514,
+   "xmodel_sqnr_db": 15.089835309954019,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/features.1.0/block/block.0/block.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 58.10747267884166,
+   "xmodel_sqnr_db": 20.63337439266236,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.0/features.0.2/Sigmoid_output_0",
+   "qdq_sqnr_db": 58.161415699589575,
+   "xmodel_sqnr_db": 33.48885597890397,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/Flatten_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 3.0066770285586015,
+   "measured_after": ""
+  }
+ ]
+}

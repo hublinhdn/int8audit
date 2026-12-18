@@ -1,0 +1,984 @@
+{
+ "model": "mobilenet_v3_large",
+ "model_sha256": "f392f6cd6800bfd23afa12d4daf00a4e6106d81bf960f10a2b7e06e3170bbf22",
+ "repair_signature": "99aed446298f4805",
+ "rule": "minmax",
+ "n_calib": 256,
+ "rank_by": "random",
+ "locate_images": 32,
+ "seed": 0,
+ "ranking": [
+  {
+   "tensor": "/features/features.14/Add_output_0",
+   "qdq_sqnr_db": 33.434432473339356,
+   "xmodel_sqnr_db": 3.5781440224569936,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_3_HS_X",
+   "qdq_sqnr_db": 52.10221868628306,
+   "xmodel_sqnr_db": 20.626471577527287,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 45.39714019985527,
+   "xmodel_sqnr_db": 15.785980490547558,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/block/block.1/block.1.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 19.31020409339571,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.913245872618429,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 50.758299430368595,
+   "xmodel_sqnr_db": 21.128725503123636,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 25.015919520370527,
+   "xmodel_sqnr_db": 5.294978361995232,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 19.303145961325264,
+   "xmodel_sqnr_db": 5.52086520212701,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 37.10377098024351,
+   "xmodel_sqnr_db": 8.274171510109936,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_7_HS_X",
+   "qdq_sqnr_db": 55.10269719689629,
+   "xmodel_sqnr_db": 20.9146492242878,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_12_HS_X",
+   "qdq_sqnr_db": 50.02684524415586,
+   "xmodel_sqnr_db": 12.253167272391778,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.16/features.16.2/HardSwish_output_0",
+   "qdq_sqnr_db": 28.67076937285029,
+   "xmodel_sqnr_db": 1.7412682281259737,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_0_HS_X",
+   "qdq_sqnr_db": 52.42110286642901,
+   "xmodel_sqnr_db": 15.83032164255296,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/Add_output_0",
+   "qdq_sqnr_db": 34.205083368302816,
+   "xmodel_sqnr_db": 8.091290698376524,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 43.41754785624226,
+   "xmodel_sqnr_db": 9.448749540892944,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.9/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 38.65910576488376,
+   "xmodel_sqnr_db": 15.652960565695434,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 19.515602743922592,
+   "xmodel_sqnr_db": 6.880027120403343,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.9/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 29.470262847654443,
+   "xmodel_sqnr_db": 11.606411400465436,
+   "measured_after": ""
+  },
+  {
+   "tensor": "logits",
+   "qdq_sqnr_db": 33.01259712495036,
+   "xmodel_sqnr_db": 2.822719952989332,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 22.478147720669494,
+   "xmodel_sqnr_db": 5.826582263917748,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 39.56645905053136,
+   "xmodel_sqnr_db": 13.958844274912273,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.14/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 29.792862073440016,
+   "xmodel_sqnr_db": 4.902226716419163,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 41.573667406730515,
+   "xmodel_sqnr_db": 8.289826934148792,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.14/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 19.753393713911585,
+   "xmodel_sqnr_db": 3.795850425959151,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 27.196174132123957,
+   "xmodel_sqnr_db": 11.306643293608312,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/Flatten_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 4.504019917005786,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.16/features.16.0/Conv_output_0",
+   "qdq_sqnr_db": 31.966094176187188,
+   "xmodel_sqnr_db": 6.013491825039781,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/block/block.2/block.2.0/Conv_output_0",
+   "qdq_sqnr_db": 29.418828024504315,
+   "xmodel_sqnr_db": 7.355898483623671,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 31.7964051419948,
+   "xmodel_sqnr_db": 11.103057952261207,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 29.151105302145783,
+   "xmodel_sqnr_db": 9.501433522112857,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 35.18947559853921,
+   "xmodel_sqnr_db": 4.965309108765169,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 45.445075227317474,
+   "xmodel_sqnr_db": 11.405006107537371,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.9/block/block.2/block.2.0/Conv_output_0",
+   "qdq_sqnr_db": 31.368597720266255,
+   "xmodel_sqnr_db": 5.422067100299081,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 23.23830052403972,
+   "xmodel_sqnr_db": 5.855839167889463,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 9.505591793349348,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/block/block.0/block.0.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 17.668236697770094,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.10/Add_output_0",
+   "qdq_sqnr_db": 30.082775666135007,
+   "xmodel_sqnr_db": 6.395208167095843,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_10_HS_X",
+   "qdq_sqnr_db": 52.121630267687664,
+   "xmodel_sqnr_db": 15.736640843566999,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.0/block.0.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 13.958844274912273,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 24.98588777639638,
+   "xmodel_sqnr_db": 9.969235608052834,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_5_HS_X",
+   "qdq_sqnr_db": 51.54172155577225,
+   "xmodel_sqnr_db": 20.385411799492527,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/classifier/classifier.1/HardSwish_output_0",
+   "qdq_sqnr_db": 35.691571820066194,
+   "xmodel_sqnr_db": 2.553032492118936,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 21.820832045508457,
+   "xmodel_sqnr_db": 7.577915430704579,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_HS_X",
+   "qdq_sqnr_db": 57.582122782263276,
+   "xmodel_sqnr_db": 38.55808724235102,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 42.526138404900216,
+   "xmodel_sqnr_db": 17.93935012787445,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.0/features.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 37.994576382513834,
+   "xmodel_sqnr_db": 30.645401989462844,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 26.194414811945848,
+   "xmodel_sqnr_db": 5.273634496084947,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 30.474502154547544,
+   "xmodel_sqnr_db": 1.1406261081610587,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/block/block.2/block.2.0/Conv_output_0",
+   "qdq_sqnr_db": 30.402157423839306,
+   "xmodel_sqnr_db": 12.985163920975335,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 31.308081101941355,
+   "xmodel_sqnr_db": 9.484720045732267,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 44.06456601319951,
+   "xmodel_sqnr_db": 23.151806127447763,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 52.89607894049189,
+   "xmodel_sqnr_db": 23.524796796070298,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 27.187301720947318,
+   "xmodel_sqnr_db": 2.915775052461063,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 46.512819192045605,
+   "xmodel_sqnr_db": 20.961626366781427,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/Add_output_0",
+   "qdq_sqnr_db": 33.59971983995131,
+   "xmodel_sqnr_db": 4.2615642954523905,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 17.482800333025562,
+   "xmodel_sqnr_db": 2.633640932435582,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": Infinity,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.6/block/block.1/block.1.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 9.585304970706696,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.9/Add_output_0",
+   "qdq_sqnr_db": 32.275598538993414,
+   "xmodel_sqnr_db": 6.971000123403347,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 29.794666803091427,
+   "xmodel_sqnr_db": 2.570052036756655,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 38.01508040408059,
+   "xmodel_sqnr_db": 10.483956917919986,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 43.63890577635159,
+   "xmodel_sqnr_db": 14.489933411805694,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 36.60212694351472,
+   "xmodel_sqnr_db": 12.309131673372097,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 10.84507798992805,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_9_HS_X",
+   "qdq_sqnr_db": 52.15791667889599,
+   "xmodel_sqnr_db": 14.738296938680442,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 43.34457395566311,
+   "xmodel_sqnr_db": 16.718614416457086,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.2/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 36.37779597848584,
+   "xmodel_sqnr_db": 19.31020409339571,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.5/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 47.985477921858674,
+   "xmodel_sqnr_db": 13.006004582689677,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.4/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 44.746038454689476,
+   "xmodel_sqnr_db": 17.0810439360337,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_18_HS_X",
+   "qdq_sqnr_db": 52.34287988476548,
+   "xmodel_sqnr_db": 2.7422061643989357,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 25.43836059173921,
+   "xmodel_sqnr_db": 4.918620447091601,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 42.877127035432075,
+   "xmodel_sqnr_db": 42.877127987083725,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 31.225790302204413,
+   "xmodel_sqnr_db": 9.585304970706696,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.15/Add_output_0",
+   "qdq_sqnr_db": 28.937843945055313,
+   "xmodel_sqnr_db": 1.8832629491942696,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/block/block.0/block.0.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 13.794145109056558,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/Add_output_0",
+   "qdq_sqnr_db": 34.80544930340014,
+   "xmodel_sqnr_db": 8.703986902706884,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_17_HS_X",
+   "qdq_sqnr_db": 51.75207448411575,
+   "xmodel_sqnr_db": 10.94729700503041,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 45.02323885930589,
+   "xmodel_sqnr_db": 9.505591793349348,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.4/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 49.92185364904331,
+   "xmodel_sqnr_db": 25.040148396824044,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.0/block.0.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 11.125402611913673,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 27.173945986058325,
+   "xmodel_sqnr_db": 9.524079849778284,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 48.04586484906925,
+   "xmodel_sqnr_db": 17.721728724877522,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_16_HS_X",
+   "qdq_sqnr_db": 50.39417149386607,
+   "xmodel_sqnr_db": 13.575761440167398,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 48.358120647016634,
+   "xmodel_sqnr_db": 19.288194331372818,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 28.156973171358096,
+   "xmodel_sqnr_db": 7.613763233824148,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/block/block.0/block.0.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 17.149435732417047,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 24.402678915864332,
+   "xmodel_sqnr_db": 3.4201054143281735,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.10/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 34.2470057523188,
+   "xmodel_sqnr_db": 14.437364343039691,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 32.474020389217756,
+   "xmodel_sqnr_db": 10.335780345799712,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 9.448749540892944,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/Add_output_0",
+   "qdq_sqnr_db": 31.89737523477898,
+   "xmodel_sqnr_db": 8.208992755540244,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_8_HS_X",
+   "qdq_sqnr_db": 53.63147606755503,
+   "xmodel_sqnr_db": 17.36795072888747,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 26.971477721115882,
+   "xmodel_sqnr_db": 9.289805974964692,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.1/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 39.10616013896456,
+   "xmodel_sqnr_db": 17.149435732417047,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.12/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 19.0306416048564,
+   "xmodel_sqnr_db": 6.277309986516601,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_15_HS_X",
+   "qdq_sqnr_db": 52.6381918853474,
+   "xmodel_sqnr_db": 11.95358741236555,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/block/block.1/block.1.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 16.209679328012385,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 37.26746568955496,
+   "xmodel_sqnr_db": 8.26584307479555,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.0/block.0.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 14.770552704929843,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/block/block.2/block.2.0/Conv_output_0",
+   "qdq_sqnr_db": 26.97801406782789,
+   "xmodel_sqnr_db": 6.888643952357727,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 13.006004582689677,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.12/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 35.29500338698832,
+   "xmodel_sqnr_db": 5.813686763049738,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.10/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 36.503845878757154,
+   "xmodel_sqnr_db": 16.562224273651456,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 21.31117770166835,
+   "xmodel_sqnr_db": 2.4063104358454894,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 35.57225621405226,
+   "xmodel_sqnr_db": 9.720024700794516,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.10/block/block.2/block.2.0/Conv_output_0",
+   "qdq_sqnr_db": 23.583031800049326,
+   "xmodel_sqnr_db": 5.438544610792352,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 36.65019579565731,
+   "xmodel_sqnr_db": 11.125402611913673,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.1/Add_output_0",
+   "qdq_sqnr_db": 34.35674072532365,
+   "xmodel_sqnr_db": 17.38036353128065,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/Add_output_0",
+   "qdq_sqnr_db": 34.034464918740255,
+   "xmodel_sqnr_db": 7.5267926462970784,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 37.96426587627148,
+   "xmodel_sqnr_db": 19.936411378481537,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 27.942908475558312,
+   "xmodel_sqnr_db": 9.082251822076707,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": Infinity,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_19_HS_X",
+   "qdq_sqnr_db": 53.058749166867905,
+   "xmodel_sqnr_db": 15.8096824545792,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_1_HS_X",
+   "qdq_sqnr_db": 57.6068287447604,
+   "xmodel_sqnr_db": 25.09149591123481,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.1/block.1.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 16.718614416457086,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 28.700082001608187,
+   "xmodel_sqnr_db": 8.193759243458263,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.289826934148792,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/classifier/classifier.0/Gemm_output_0",
+   "qdq_sqnr_db": 34.43280970882962,
+   "xmodel_sqnr_db": 4.515507936121022,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.2/activation/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 17.65003219012572,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.0/features.0.0/Conv_output_0",
+   "qdq_sqnr_db": 33.01646495920357,
+   "xmodel_sqnr_db": 32.652156271580985,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 30.422990415702568,
+   "xmodel_sqnr_db": 12.595388925273367,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.9/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 33.63151938463196,
+   "xmodel_sqnr_db": 11.697696427923256,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 34.10138721596512,
+   "xmodel_sqnr_db": 12.100506663129098,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 40.34148299194334,
+   "xmodel_sqnr_db": 7.913245872618429,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.6/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 46.317645344191874,
+   "xmodel_sqnr_db": 20.456504889162215,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 34.28445196411744,
+   "xmodel_sqnr_db": 9.747142717903767,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.8/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 36.65742671081765,
+   "xmodel_sqnr_db": 15.043055124051863,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_14_HS_X",
+   "qdq_sqnr_db": 51.249118881726986,
+   "xmodel_sqnr_db": 16.012047149820564,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.4/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 57.86608254813058,
+   "xmodel_sqnr_db": 57.82717623747899,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 29.208655887304978,
+   "xmodel_sqnr_db": 9.142908166167985,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_11_HS_X",
+   "qdq_sqnr_db": 52.43236998062894,
+   "xmodel_sqnr_db": 13.521470340224685,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 52.77269313537849,
+   "xmodel_sqnr_db": 29.66666139602275,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 20.669377198476756,
+   "xmodel_sqnr_db": 5.635852634100984,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 36.167945748971064,
+   "xmodel_sqnr_db": 5.191521406830766,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 40.684445751477256,
+   "xmodel_sqnr_db": 16.888294096381912,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_2_HS_X",
+   "qdq_sqnr_db": 52.25101384263602,
+   "xmodel_sqnr_db": 20.67312965512845,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 36.37859839048169,
+   "xmodel_sqnr_db": 17.668236697770094,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.5/block/block.1/block.1.2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.606860223773229,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 33.45637681950009,
+   "xmodel_sqnr_db": 17.800246004963082,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.6/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 48.709996010140266,
+   "xmodel_sqnr_db": 17.65003219012572,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.7/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 40.95406339767932,
+   "xmodel_sqnr_db": 17.831490767077796,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.3/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 41.50267015997429,
+   "xmodel_sqnr_db": 16.209679328012385,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.9/block/block.1/block.1.2/HardSwish_output_0",
+   "qdq_sqnr_db": 41.85689967822671,
+   "xmodel_sqnr_db": 20.140224238012543,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.15/block/block.3/block.3.0/Conv_output_0",
+   "qdq_sqnr_db": 25.736846744947993,
+   "xmodel_sqnr_db": -0.2359322531661866,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 29.85018892100365,
+   "xmodel_sqnr_db": 4.504019917005786,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_13_HS_X",
+   "qdq_sqnr_db": 52.75096901329864,
+   "xmodel_sqnr_db": 17.712079165022455,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 33.52460995399336,
+   "xmodel_sqnr_db": 8.606860223773229,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.12/block/block.2/fc1/Conv_output_0",
+   "qdq_sqnr_db": 38.53570753360692,
+   "xmodel_sqnr_db": 10.84507798992805,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_6_HS_X",
+   "qdq_sqnr_db": 52.67069005758957,
+   "xmodel_sqnr_db": 18.977291963891993,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.10/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 32.202752283111415,
+   "xmodel_sqnr_db": 11.27782459621358,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.2/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 30.453879011326826,
+   "xmodel_sqnr_db": 13.794145109056558,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "input",
+   "qdq_sqnr_db": 47.10223419936523,
+   "xmodel_sqnr_db": 47.10223419936523,
+   "measured_after": ""
+  },
+  {
+   "tensor": "_inlfunc_HardSwish_token_4_HS_X",
+   "qdq_sqnr_db": 53.31075872203392,
+   "xmodel_sqnr_db": 20.456640069714553,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 22.060008345285773,
+   "xmodel_sqnr_db": 5.908406204743284,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.14/block/block.1/block.1.0/Conv_output_0",
+   "qdq_sqnr_db": 18.570409086321167,
+   "xmodel_sqnr_db": 5.392718048340917,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.2/scale_activation/HardSigmoid_output_0",
+   "qdq_sqnr_db": 50.73353414565439,
+   "xmodel_sqnr_db": 23.17751739400641,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.10/block/block.0/block.0.2/HardSwish_output_0",
+   "qdq_sqnr_db": 31.94624152385026,
+   "xmodel_sqnr_db": 9.974712894880167,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.13/block/block.2/fc2/Conv_output_0",
+   "qdq_sqnr_db": 43.26473150906608,
+   "xmodel_sqnr_db": 19.82776094541135,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.7/block/block.2/block.2.0/Conv_output_0",
+   "qdq_sqnr_db": 35.65923168768246,
+   "xmodel_sqnr_db": 8.082624905360783,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.5/block/block.0/block.0.0/Conv_output_0",
+   "qdq_sqnr_db": 41.3519038583425,
+   "xmodel_sqnr_db": 14.770552704929843,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/features/features.5/block/block.2/avgpool/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 42.9135047213813,
+   "xmodel_sqnr_db": 17.12604132254643,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/features/features.11/block/block.2/Mul_output_0",
+   "qdq_sqnr_db": 31.60234152021769,
+   "xmodel_sqnr_db": 6.134186086325725,
+   "measured_after": ""
+  }
+ ]
+}

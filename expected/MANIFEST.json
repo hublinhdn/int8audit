@@ -1,0 +1,162 @@
+{
+  "experiments": {
+    "e1": {
+      "source": {
+        "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
+        "src_tree": "8a6ec926b48d0fec907d3683e967d72f7b5bfd2f",
+        "tag": "expected-src-1"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    },
+    "e2": {
+      "source": {
+        "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
+        "src_tree": "8a6ec926b48d0fec907d3683e967d72f7b5bfd2f",
+        "tag": "expected-src-1"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    },
+    "e4": {
+      "source": {
+        "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
+        "src_tree": "8a6ec926b48d0fec907d3683e967d72f7b5bfd2f",
+        "tag": "expected-src-1"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    },
+    "e4_random": {
+      "source": {
+        "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
+        "src_tree": "8a6ec926b48d0fec907d3683e967d72f7b5bfd2f",
+        "tag": "expected-src-1"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    },
+    "e4b": {
+      "source": {
+        "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
+        "src_tree": "8a6ec926b48d0fec907d3683e967d72f7b5bfd2f",
+        "tag": "expected-src-1"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    },
+    "quickstart": {
+      "source": {
+        "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
+        "src_tree": "8a6ec926b48d0fec907d3683e967d72f7b5bfd2f",
+        "tag": "expected-src-1"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    }
+  },
+  "files": {
+    "e1/results.csv": "10384fcc0903b2700b998349f9c9a424e4b5606d8992bc25ce851fe779797578",
+    "e2/locate_student_cosine_entropy2048_n256.csv": "1c6925c1088a7df4dd778ad826afb23c165b6a2a1ccdb93f032ff643061985af",
+    "e2/locate_student_cosine_minmax_n256.csv": "b94809400e34aa5ce33d621b8652ee8add8bbe11f97f95f43172e391e01f5f8c",
+    "e2/locate_student_cosine_percentile99.99_n256.csv": "ec242b83fdd3d4a4fc6d48c789c2407e394249e526e3cd3a10d706aa495b0ce2",
+    "e2/locate_student_kl_entropy2048_n256.csv": "aadab6b211157b020ddd5cb05ec3e99ccea6549c1a6c5c7658e568dbdd7b2761",
+    "e2/locate_student_kl_minmax_n256.csv": "0b85a9364dbbf65ccc0b7c609405f17d6b53cd5c065ec43efad7766370f95810",
+    "e2/locate_student_kl_percentile99.99_n256.csv": "9d3c903665d30293ff728596d58034d505a94e063431d6f642b20e5f1acde5d8",
+    "e2/locate_student_mse_entropy2048_n256.csv": "f265f3ff3e6ae1cb04fbf91e3c459761ce9bafbb47e5ab74d0e69f6d248c9a82",
+    "e2/locate_student_mse_minmax_n256.csv": "3085c5328838dc07b514a2c950831d2f0dfa6ff1f0c4240930be3adc25e65848",
+    "e2/locate_student_mse_percentile99.99_n256.csv": "bfce5f8f1e522bcde3d8d6850015f8863fa8834dc2e1e12d69bc59429e574657",
+    "e2/locate_student_no_kd_entropy2048_n256.csv": "18ba0c13427e7ea6e94b0019f27aeb2385da89f66e129f8db90807aaa1cc1e4d",
+    "e2/locate_student_no_kd_minmax_n256.csv": "f2e658c62d11a5300f88c92b76b488dc69755e74991ac8eaa0a34e09f765bcb7",
+    "e2/locate_student_no_kd_percentile99.99_n256.csv": "59fd4989daa1dcd391afe6b2dde94e9cf3af1eacc19407ea0131262421e947fa",
+    "e2/locate_student_rkd_entropy2048_n256.csv": "b8945d054ec8570773d2b36b27aeb34fe910247fcda4e4c352934ea027531a7e",
+    "e2/locate_student_rkd_minmax_n256.csv": "2a0d222d85a627736bc392e619e2ccc5c181ef0a57aa25ab174ae3419336e264",
+    "e2/locate_student_rkd_percentile99.99_n256.csv": "976e1029e52232d7e241d2ceaf94fc18d3e29b42193e667e0505ff857f1cb807",
+    "e2/locate_teacher_resnet50_entropy2048_n256.csv": "f3b606a5ed7e46c1ce95d0993df50a1f0b2e2123572e3675d96dc4edeb4fc153",
+    "e2/locate_teacher_resnet50_minmax_n256.csv": "2658d57ce864d2d9a933716ac8ba83f04cbfde40bfa2b7f1af68dfbcde157919",
+    "e2/locate_teacher_resnet50_percentile99.99_n256.csv": "91b4aec71ce3bd0ca1678799492a92db55b65294b5cc3dad3807fa9616fb137e",
+    "e2/results.csv": "65004012f3d4c47ebea7e4fa0556d6b2e6c1c1e3c93efefbc679354b5e0c7650",
+    "e4/repair_efficientnet_b0.json": "820a33b47c48c6372f75849ebb4421a67dce39895f5dade53b20128e4d9c3f19",
+    "e4/repair_mobilenet_v3_large.json": "ab3d911d2248e28535706b1ac9b9bf5fd7bf6a9e39ff7cf3c21096a6be3c9a8a",
+    "e4/results.csv": "0c006824246204c57e4bf576ab2c4bcb21fd5a2d3498e8135da64372cf9349b3",
+    "e4_random/repair_efficientnet_b0.json": "63892f3a93cefa3ed76a32e13bc8ee23a6f96b5d230fe082b0ffdad5188f2042",
+    "e4_random/repair_mobilenet_v3_large.json": "a6594e23f51e81668f6239e71636fb52e48af0b0405795ef2cfc3516c7c99f92",
+    "e4_random/results.csv": "b61ba97a1738a3a7e35588107ee4c17c700947021ef78868bd95e1f65cf77792",
+    "e4b/repair_efficientnet_b0.json": "56c4f3561821cf12f6dca3193f5d3497877df537f0a902083c849946fdb98d15",
+    "e4b/repair_mobilenet_v3_large.json": "b26f643579ba01e70a77cd7d7aa4b7ec642cfdad96f8e43c25c61fe9cc8b8d6d",
+    "e4b/results.csv": "d27c1e9aab9d6aecd55b9e2f031d033b38215d0e9ca5eff9f7afc846b991cc23",
+    "quickstart/results.csv": "e230427a4c1dcef1849a4150d6ce955c24fe3dfe651b93d0b50336e3fe79f5f7"
+  }
+}

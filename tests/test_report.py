@@ -45,3 +45,23 @@ def test_failed_rows_are_not_done(tmp_path):
     t.append(model="m", rule="minmax", n_calib=256, seed=1, metric="top1", value=float("nan"), status="failed",
              message="boom", model_sha256="x", run_signature="s")
     assert t.done_keys("x") == set()
+
+
+def test_comparisons_show_the_paired_verdict(tmp_path):
+    res = [NoiseResult("m", "minmax", 256, [1, 2], [0.5, 0.6], {})]
+    comps = [("a", "b", Comparison(0.01, 0.02, "within noise", False, "a>b", 0.004))]
+    text = write_report(tmp_path, res, comps, [], {}, environment()).read_text()
+    assert "Paired verdict" in text and "| a>b |" in text
+
+
+def test_a_repair_step_within_two_sd_of_the_threshold_is_borderline(tmp_path):
+    steps = [(0, NoiseResult("m", "minmax", 256, [1, 2], [0.80, 0.80], {}), 1.0),
+             (64, NoiseResult("m", "minmax", 256, [1, 2, 3], [0.88997, 0.89, 0.88994], {}), 2.0),
+             (128, NoiseResult("m", "minmax", 256, [1, 2], [0.8946, 0.8946], {}), 3.0)]
+    sec = {"model": "m", "rule": "minmax", "n_calib": 256, "rank_by": "qdq", "threshold": 0.01, "chosen": 128,
+           "total": 128, "fp32": 0.9, "steps": steps}
+    text = write_report(tmp_path, [], [], [], {}, environment(), repair=[sec]).read_text()
+    rows = {line.split("|")[1].strip(): line.split("|")[-2].strip() for line in text.splitlines()
+            if line.startswith("| ") and line.split("|")[1].strip().isdigit()}
+    assert rows["0"] == "no" and rows["128"] == "yes"
+    assert rows["64"] == "no, borderline"

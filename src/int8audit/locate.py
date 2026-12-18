@@ -110,7 +110,7 @@ def tensor_errors(fp32_path, int8_path, reader) -> list[TensorError]:
         matching = create_activation_matching(qdq_acts, float_acts)
         graph = onnx.load(pre).graph
         clamps = _clamps(graph)
-        order = [t for n in graph.node for t in n.output]
+        order = [i.name for i in graph.input] + [t for n in graph.node for t in n.output]
     after = {}
     for name, match in matching.items():
         if name in clamps:

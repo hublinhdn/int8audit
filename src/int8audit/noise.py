@@ -47,6 +47,8 @@ class Comparison:
     threshold: float
     verdict: str
     flips: bool
+    paired_verdict: str | None = None
+    paired_threshold: float | None = None
 
 
 def measure(model_path, calib_dataset, calib_pool, evaluator, rule: Rule, n_calib: int = 256,
@@ -79,14 +81,24 @@ def compare(a: NoiseResult, b: NoiseResult, k: float = 2.0, resolution: float = 
 
     `flips` is True when both were measured on the same calibration draws and the per-draw difference
     changes sign, i.e. a single calibration could have reported either order.
+
+    When both were measured on the same draws, the paired verdict applies the same rule to the per-draw
+    differences: different only when the mean difference exceeds k times their standard deviation (with the
+    same floor). Draw-to-draw noise shared by both models cancels, so it is sharper than the unpaired verdict.
     """
     if len(a.values) < 2 or len(b.values) < 2:
         raise ValueError("compare needs at least two calibration draws on each side to estimate the noise")
     diff = a.mean - b.mean
     threshold = max(k * math.sqrt((a.sd ** 2 + b.sd ** 2) / 2), resolution)
-    verdict = "within noise" if abs(diff) <= threshold else ("a>b" if diff > 0 else "b>a")
-    flips = False
+    verdict = _verdict(diff, threshold)
+    flips, paired_verdict, paired_threshold = False, None, None
     if a.seeds == b.seeds:
         per_draw = [x - y for x, y in zip(a.values, b.values)]
         flips = any(d > 0 for d in per_draw) and any(d < 0 for d in per_draw)
-    return Comparison(diff, threshold, verdict, flips)
+        paired_threshold = max(k * statistics.stdev(per_draw), resolution)
+        paired_verdict = _verdict(diff, paired_threshold)
+    return Comparison(diff, threshold, verdict, flips, paired_verdict, paired_threshold)
+
+
+def _verdict(diff: float, threshold: float) -> str:
+    return "within noise" if abs(diff) <= threshold else ("a>b" if diff > 0 else "b>a")

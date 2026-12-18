@@ -19,13 +19,17 @@ def _table(header: list[str]) -> list[str]:
 MEANING = ("A difference is called real only when it exceeds the noise threshold: k times the pooled standard "
            "deviation of the repeated calibration draws, floored at one evaluation sample. This reflects "
            "calibration draw-to-draw noise only; it is not a significance test and leaves out evaluation-set "
-           "sampling noise.")
+           "sampling noise. When A and B were measured on the same draws, the paired columns apply the same rule "
+           "to the per-draw differences, which removes noise the two share.")
 
 
+BORDERLINE_K = 2.0  # same k as the noise comparison
 REPAIR_MEANING = ("Each step keeps the activation tensors that quantize worst in FP32 (their quantize/dequantize "
-                  "pair is removed; weights stay INT8), in the order shown by the ranking file. Step 0 is the "
-                  "INT8 model the ladder starts from. The chosen step is the smallest whose mean drop from FP32 "
-                  "is within the threshold.")
+                  "pair is removed; with fold_weights, the default, the weights of the nodes then run in FP32 are "
+                  "stored in FP32), in the order shown by the ranking file. Step 0 is the INT8 model the ladder "
+                  "starts from. The chosen step is the smallest whose mean drop from FP32 is within the threshold. "
+                  "A step is marked borderline when the threshold lies within two standard deviations of its drop: "
+                  "another set of calibration draws could put it on the other side.")
 
 
 def _repair_lines(sections) -> list[str]:
@@ -42,6 +46,8 @@ def _repair_lines(sections) -> list[str]:
         for k, res, size in sec["steps"]:
             drop = sec["fp32"] - res.mean
             within = "yes" if res.values and drop <= sec["threshold"] else "no"
+            if len(res.values) > 1 and abs(drop - sec["threshold"]) <= BORDERLINE_K * res.sd:
+                within += ", borderline"
             lines.append(_row(k, len(res.values), _fmt(res.mean), _fmt(res.sd), _fmt(drop),
                               _fmt(size) if size is not None else "n/a", within))
     return lines
@@ -66,10 +72,12 @@ def write_report(out_dir, results, comparisons, findings, latencies, env, metric
         lines.append(_row(r.model, r.rule, r.n_calib, len(r.values), _fmt(r.mean), _fmt(r.sd), _fmt(r.min),
                           _fmt(r.max), _fmt(base), _fmt(base - r.mean), len(r.failures)))
     lines += ["", "## Comparisons", "", MEANING, ""]
-    lines += _table(["A", "B", "Mean A minus B", "Noise threshold", "Verdict", "Order flips"])
+    lines += _table(["A", "B", "Mean A minus B", "Noise threshold", "Verdict", "Order flips", "Paired threshold",
+                     "Paired verdict"])
     for a, b, c in comparisons:
         flips = "yes" if c.flips else "no"
-        lines.append(_row(a, b, f"{c.diff:+.4f}", f"{c.threshold:.4f}", c.verdict, flips))
+        paired = (f"{c.paired_threshold:.4f}", c.paired_verdict) if c.paired_verdict else ("n/a", "n/a")
+        lines.append(_row(a, b, f"{c.diff:+.4f}", f"{c.threshold:.4f}", c.verdict, flips, *paired))
     lines += ["", "## Configuration findings", ""]
     lines += [f"- **{f.severity}** `{f.code}`: {f.message}" for f in findings] or ["- none"]
     if repair:

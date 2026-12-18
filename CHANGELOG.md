@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Comparisons of two results measured on the same calibration draws also give a paired verdict (the noise rule
+  applied to the per-draw differences), in two new report columns.
+- The repair table marks a step as borderline when the threshold lies within two standard deviations of its
+  drop; the report text now says that kept nodes store their weights in FP32 with `fold_weights`.
+- `locate` lists the graph inputs first, before the node outputs, so its order is the graph order.
+
 - E5: a configuration with deliberate traps (`configs/e5_config_traps.yaml`), in `verify.sh all`; nothing is
   measured, `int8audit check` is expected to exit 1. `check` writes its findings to `findings.csv`, which
   `verify.sh` compares exactly, and flags a single seed (`SINGLE_DRAW`) from the configuration.

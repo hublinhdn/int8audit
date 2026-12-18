@@ -83,3 +83,12 @@ def test_sqnr_is_infinite_without_error_and_matches_onnxruntime_otherwise():
     assert sqnr([a], [a]) == math.inf
     assert sqnr([np.zeros_like(a)], [np.zeros_like(a)]) == math.inf
     assert sqnr([a], [b]) == pytest.approx(ort_sqnr([a], [b]))
+
+
+def test_the_graph_input_comes_first_in_graph_order(tiny_model, tiny_data, tmp_path):
+    x, y = tiny_data
+    ds = ArrayDataset(x, y)
+    q = quantize(tiny_model, tmp_path / "q.onnx", SampleReader(ds, np.arange(64), "input"), RULES["minmax"])
+    names = [e.name for e in tensor_errors(tiny_model, q, SampleReader(ds, np.arange(64, 96), "input"))]
+    assert "input" in names, "the test needs a model whose input is quantized"
+    assert names[0] == "input"

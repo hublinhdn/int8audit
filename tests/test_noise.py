@@ -66,3 +66,16 @@ def test_measure_fixed_batch_model(tiny_model_fixed_batch, tiny_data, tmp_path):
 def test_threshold_floor_when_draws_are_identical():
     c = compare(_res([0.500, 0.500]), _res([0.501, 0.501]), resolution=0.01)
     assert c.threshold == pytest.approx(0.01) and c.verdict == "within noise"
+
+
+def test_paired_verdict_is_sharper_when_the_draws_are_shared():
+    a = _res([0.50, 0.52, 0.48])
+    b = _res([0.49, 0.51, 0.47])  # one point below a on every draw
+    c = compare(a, b)
+    assert c.verdict == "within noise"
+    assert c.paired_verdict == "a>b" and c.paired_threshold == pytest.approx(0.0)
+
+
+def test_no_paired_verdict_without_shared_draws():
+    c = compare(_res([0.50, 0.52, 0.48]), _res([0.49, 0.51, 0.47], seeds=[7, 8, 9]))
+    assert c.paired_verdict is None and c.paired_threshold is None

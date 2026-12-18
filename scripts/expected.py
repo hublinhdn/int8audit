@@ -218,16 +218,47 @@ def _compare_repair(exp: Path, run: Path, rep: Report, tol_db: float) -> None:
         if k != "ranking" and want.get(k) != got.get(k):
             rep.fail(f"{exp.name}: {k} = {got.get(k)!r} (expected {want.get(k)!r})")
     wr, gr = want.get("ranking", []), got.get("ranking", [])
-    if [r["tensor"] for r in wr] != [r["tensor"] for r in gr]:
-        rep.fail(f"{exp.name}: the ranking of tensors differs")
+    w_names, g_names = [r["tensor"] for r in wr], [r["tensor"] for r in gr]
+    if sorted(w_names) != sorted(g_names) or len(set(w_names)) != len(w_names):
+        rep.fail(f"{exp.name}: the ranking holds different tensors")
         return
-    for w, g in zip(wr, gr):
+    by_name = {r["tensor"]: r for r in gr}
+    for w in wr:
+        g = by_name[w["tensor"]]
         for col in ("qdq_sqnr_db", "xmodel_sqnr_db"):
             same, d = _close(float(g[col]), float(w[col]), tol_db)
             if math.isfinite(d):
                 rep.max_db_diff = max(rep.max_db_diff, d)
             if not same:
                 rep.fail(f"{exp.name}: ranking {w['tensor']} {col} = {g[col]} (expected {w[col]})")
+    if w_names != g_names:
+        _compare_order(exp, want.get("rank_by", "qdq"), wr, g_names, rep, tol_db)
+
+
+def _compare_order(exp: Path, rank_by: str, wr: list[dict], g_names: list[str], rep: Report, tol_db: float) -> None:
+    """Accept a reordered SQNR ranking only where two tensors could trade places within the tolerance.
+
+    Each SQNR may move by tol_db, so two tensors whose expected SQNRs are at most 2 * tol_db apart may swap.
+    A "random" or "order" ranking does not depend on SQNR and must match exactly.
+    """
+    col = {"qdq": "qdq_sqnr_db", "xmodel": "xmodel_sqnr_db"}.get(rank_by)
+    if col is None:
+        rep.fail(f"{exp.name}: the ranking of tensors differs (rank_by {rank_by} must match exactly)")
+        return
+    pos = {t: i for i, t in enumerate(g_names)}
+    sqnr = [float(w[col]) for w in wr]
+    swaps = 0
+    for i in range(len(wr)):
+        for j in range(i + 1, len(wr)):
+            if pos[wr[i]["tensor"]] < pos[wr[j]["tensor"]]:
+                continue
+            same, _ = _close(sqnr[i], sqnr[j], 2 * tol_db)
+            if not same:
+                rep.fail(f"{exp.name}: the ranking of tensors differs: {wr[j]['tensor']} now precedes "
+                         f"{wr[i]['tensor']} ({col} {sqnr[j]:.6g} vs {sqnr[i]:.6g}, more than 2 x {tol_db:g} dB apart)")
+                return
+            swaps += 1
+    rep.lines.append(f"{exp.name}: {swaps} swaps of tensors within 2 x {tol_db:g} dB accepted in the ranking")
 
 
 def compare(expected_dir, run_dir, tol: float = 0.0, tol_db: float = 0.0) -> Report:

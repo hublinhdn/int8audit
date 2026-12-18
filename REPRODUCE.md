@@ -45,8 +45,21 @@ evaluates the same images.
 2. Another x86-64 machine: INT8 kernels depend on the instruction set (AVX2, AVX-VNNI, AVX-512 VNNI), so small
    differences are possible. The difference measured on a second x86-64 machine will be given here, with the
    tolerance to pass to `verify.sh --tol` and `--tol-db`. Not measured yet.
-3. ARM, including Apple Silicon: ONNX Runtime uses other INT8 kernels. The measured difference will be given
-   here and in KNOWN_ISSUES.md. Not measured yet.
+3. ARM, including Apple Silicon: ONNX Runtime uses other INT8 kernels. Measured on an Apple M1 Pro
+   (macOS, Python 3.13, the same library versions as `requirements.lock`, the same model files and images)
+   against the x86 reference, for `quickstart`, `e1` and `e4b`: FP32 results identical; INT8 accuracy up to
+   0.00475 apart on a single calibration draw, and at most 0.00185 apart once averaged over the five draws of
+   a cell, well inside the spread between draws; per-tensor SQNR of the repair ranking up to 1.0 dB apart
+   (median 0.01 to 0.03 dB), which reorders tensors with nearly equal SQNR. The tensors kept in FP32 were the
+   same at every repair step up to 64; at 128, 127 of 128. To check on such a machine:
+
+   ```bash
+   bash verify.sh --tol 0.005 --tol-db 1.5 quickstart e1 e4b
+   ```
+
+   With `--tol-db`, two tensors of the repair ranking may trade places only if their expected SQNRs are at
+   most twice that tolerance apart; a ranking by graph order or at random must still match exactly. One ARM
+   machine was measured; treat these tolerances as observed, not as bounds.
 
 ## Recording expected results (maintainers)
 

@@ -157,3 +157,49 @@ def test_describe_names_the_reference_and_what_differs_here(tmp_path):
     assert "t1" in text and "abc" in text
     assert "source code differs" in text
     assert "onnxruntime differs" not in text
+
+
+def _set_ranking(run, ranking, rank_by=None):
+    plan = json.loads((run / "repair_m.json").read_text())
+    plan["ranking"] = [{"tensor": t, "qdq_sqnr_db": q, "xmodel_sqnr_db": 3.0, "measured_after": ""}
+                       for t, q in ranking]
+    if rank_by is not None:
+        plan["rank_by"] = rank_by
+    (run / "repair_m.json").write_text(json.dumps(plan))
+
+
+def _ranked_pair(tmp_path, expected_ranking, run_ranking, rank_by=None):
+    exp = tmp_path / "expected"
+    a = _run(tmp_path, "a")
+    _set_ranking(a, expected_ranking, rank_by)
+    expected.collect(a, exp)
+    run = _run(tmp_path, "b")
+    _set_ranking(run, run_ranking, rank_by)
+    return exp, run
+
+
+def test_a_swap_of_near_tied_tensors_passes_within_the_db_tolerance(tmp_path):
+    # Each SQNR may move by tol_db on another machine, so two tensors less than 2 * tol_db apart may trade places.
+    exp, run = _ranked_pair(tmp_path, [("t1", 18.5), ("t2", 18.6), ("t3", 30.0)],
+                            [("t2", 18.55), ("t1", 18.58), ("t3", 30.0)], rank_by="qdq")
+    assert not expected.compare(exp, run).ok
+    assert expected.compare(exp, run, tol_db=0.1).ok
+
+
+def test_a_swap_of_tensors_further_apart_than_the_tolerance_allows_fails(tmp_path):
+    exp, run = _ranked_pair(tmp_path, [("t1", 10.0), ("t2", 20.0)], [("t2", 20.0), ("t1", 10.0)], rank_by="qdq")
+    report = expected.compare(exp, run, tol_db=1.0)
+    assert not report.ok
+    assert any("ranking" in line and "t1" in line and "t2" in line for line in report.lines)
+
+
+def test_a_swap_still_checks_each_tensors_sqnr(tmp_path):
+    exp, run = _ranked_pair(tmp_path, [("t1", 18.5), ("t2", 18.6)], [("t2", 18.6), ("t1", 19.5)], rank_by="qdq")
+    report = expected.compare(exp, run, tol_db=0.1)
+    assert not report.ok
+    assert any("t1 qdq_sqnr_db" in line for line in report.lines)
+
+
+def test_a_random_ranking_must_match_exactly_whatever_the_tolerance(tmp_path):
+    exp, run = _ranked_pair(tmp_path, [("t1", 18.5), ("t2", 18.6)], [("t2", 18.6), ("t1", 18.5)], rank_by="random")
+    assert not expected.compare(exp, run, tol_db=1.0).ok

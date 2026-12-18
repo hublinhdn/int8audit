@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `scripts/expected.py compare`: with `--tol-db`, the repair ranking accepts two tensors trading places when their
+  expected SQNRs are at most twice the tolerance apart (measured on ARM); random and graph-order rankings still
+  match exactly. REPRODUCE.md and KNOWN_ISSUES.md give the differences measured on an Apple M1 Pro.
+
 - E4c: F6 repair on the E2 retrieval teacher (EmbedKD ResNet-50, CUB-200-2011), `configs/e4c_repair_retrieval.yaml`, in `verify.sh all`.
 
 - Calibration rules (MinMax, percentile, entropy with default or 2048 bins), seeded calibration draws and a

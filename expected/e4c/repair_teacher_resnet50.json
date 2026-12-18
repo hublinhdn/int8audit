@@ -1,0 +1,756 @@
+{
+ "model": "teacher_resnet50",
+ "model_sha256": "d0a8271b423637aeeaadd0872f0e336e5ee3aaf9a2bfea9f8a5de3a9d4dcfb32",
+ "repair_signature": "a3bf57b776e31fd3",
+ "rule": "minmax",
+ "n_calib": 256,
+ "rank_by": "qdq",
+ "locate_images": 32,
+ "seed": 0,
+ "ranking": [
+  {
+   "tensor": "/backbone/layer3/layer3.3/conv3/Conv_output_0",
+   "qdq_sqnr_db": 16.215373883393333,
+   "xmodel_sqnr_db": 8.481550148043816,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.2/conv3/Conv_output_0",
+   "qdq_sqnr_db": 16.669999742670733,
+   "xmodel_sqnr_db": 11.635909905264706,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.2/conv3/Conv_output_0",
+   "qdq_sqnr_db": 19.862438137003167,
+   "xmodel_sqnr_db": 9.287287728629584,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.5/conv3/Conv_output_0",
+   "qdq_sqnr_db": 20.715471858069566,
+   "xmodel_sqnr_db": 9.524720388491486,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.2/conv3/Conv_output_0",
+   "qdq_sqnr_db": 20.924779932248427,
+   "xmodel_sqnr_db": 9.533779020936294,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/head/gem/Pow_output_0",
+   "qdq_sqnr_db": 21.45520391535243,
+   "xmodel_sqnr_db": 7.702449410487578,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.1/conv3/Conv_output_0",
+   "qdq_sqnr_db": 22.374646205360627,
+   "xmodel_sqnr_db": 9.385931597759786,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.3/conv3/Conv_output_0",
+   "qdq_sqnr_db": 22.531486350336976,
+   "xmodel_sqnr_db": 8.329587041334918,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.1/conv3/Conv_output_0",
+   "qdq_sqnr_db": 22.701757027186858,
+   "xmodel_sqnr_db": 8.79758649781,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/downsample/downsample.0/Conv_output_0",
+   "qdq_sqnr_db": 22.76952692112973,
+   "xmodel_sqnr_db": 7.689170022920959,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.3/Add_output_0",
+   "qdq_sqnr_db": 23.142195586787572,
+   "xmodel_sqnr_db": 6.521732514952148,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/head/gem/GlobalAveragePool_output_0",
+   "qdq_sqnr_db": 23.60751919344757,
+   "xmodel_sqnr_db": 8.8021144582591,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.4/Add_output_0",
+   "qdq_sqnr_db": 23.75208150135858,
+   "xmodel_sqnr_db": 7.304421728025819,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.1/conv1/Conv_output_0",
+   "qdq_sqnr_db": 25.103015329338362,
+   "xmodel_sqnr_db": 6.279952476959092,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.1/conv3/Conv_output_0",
+   "qdq_sqnr_db": 25.296170799539787,
+   "xmodel_sqnr_db": 14.125141516233521,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.2/conv2/Conv_output_0",
+   "qdq_sqnr_db": 25.29691990066255,
+   "xmodel_sqnr_db": 5.9947261830570024,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/downsample/downsample.0/Conv_output_0",
+   "qdq_sqnr_db": 26.010406874336894,
+   "xmodel_sqnr_db": 10.062966178205619,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/downsample/downsample.0/Conv_output_0",
+   "qdq_sqnr_db": 26.33169174652288,
+   "xmodel_sqnr_db": 10.605201244479822,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/Add_output_0",
+   "qdq_sqnr_db": 26.43037942050178,
+   "xmodel_sqnr_db": 6.070006942319996,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.3/conv1/Conv_output_0",
+   "qdq_sqnr_db": 26.608723539118845,
+   "xmodel_sqnr_db": 6.962216591330492,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.3/conv2/Conv_output_0",
+   "qdq_sqnr_db": 26.828124703751502,
+   "xmodel_sqnr_db": 9.237820596128252,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/conv3/Conv_output_0",
+   "qdq_sqnr_db": 26.991164620780793,
+   "xmodel_sqnr_db": 11.369798674718608,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.2/conv2/Conv_output_0",
+   "qdq_sqnr_db": 27.10775657058781,
+   "xmodel_sqnr_db": 17.784460040644156,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.5/Add_output_0",
+   "qdq_sqnr_db": 27.35446921726142,
+   "xmodel_sqnr_db": 7.742286788764484,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.2/conv3/Conv_output_0",
+   "qdq_sqnr_db": 27.828453159654302,
+   "xmodel_sqnr_db": 10.658994865697458,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.1/conv2/Conv_output_0",
+   "qdq_sqnr_db": 27.875017570982127,
+   "xmodel_sqnr_db": 6.917617052659908,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.1/conv3/Conv_output_0",
+   "qdq_sqnr_db": 27.90865444636273,
+   "xmodel_sqnr_db": 9.668935565884096,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.1/Add_output_0",
+   "qdq_sqnr_db": 28.130283843489533,
+   "xmodel_sqnr_db": 5.497381490500582,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.4/conv3/Conv_output_0",
+   "qdq_sqnr_db": 28.21055060792414,
+   "xmodel_sqnr_db": 11.302945993490194,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.5/conv1/Conv_output_0",
+   "qdq_sqnr_db": 28.63673419436161,
+   "xmodel_sqnr_db": 7.293684570002188,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.2/Add_output_0",
+   "qdq_sqnr_db": 28.68556025608614,
+   "xmodel_sqnr_db": 14.585382091412901,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.2/conv1/Conv_output_0",
+   "qdq_sqnr_db": 28.74039628857256,
+   "xmodel_sqnr_db": 5.383232940929627,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.5/conv2/Conv_output_0",
+   "qdq_sqnr_db": 28.75906306376222,
+   "xmodel_sqnr_db": 10.271213652047521,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.2/Add_output_0",
+   "qdq_sqnr_db": 28.925294851938293,
+   "xmodel_sqnr_db": 7.600900785077984,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.1/Add_output_0",
+   "qdq_sqnr_db": 29.476543970493374,
+   "xmodel_sqnr_db": 8.080365007492706,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.3/Add_output_0",
+   "qdq_sqnr_db": 29.481405882225733,
+   "xmodel_sqnr_db": 9.56335300033369,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/Add_output_0",
+   "qdq_sqnr_db": 29.73114469081991,
+   "xmodel_sqnr_db": 8.263281640491249,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.1/conv1/Conv_output_0",
+   "qdq_sqnr_db": 30.01176065880685,
+   "xmodel_sqnr_db": 8.517618881631142,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/conv3/Conv_output_0",
+   "qdq_sqnr_db": 30.403087730658775,
+   "xmodel_sqnr_db": 10.693631607333495,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/downsample/downsample.0/Conv_output_0",
+   "qdq_sqnr_db": 30.478208788555186,
+   "xmodel_sqnr_db": 25.578166012831748,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.1/conv2/Conv_output_0",
+   "qdq_sqnr_db": 31.428259173326317,
+   "xmodel_sqnr_db": 11.866747906680885,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.2/conv1/Conv_output_0",
+   "qdq_sqnr_db": 31.76321408628104,
+   "xmodel_sqnr_db": 8.080633743172731,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/conv1/Conv_output_0",
+   "qdq_sqnr_db": 31.83606584671322,
+   "xmodel_sqnr_db": 6.884109744564736,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.2/Add_output_0",
+   "qdq_sqnr_db": 32.15792763063475,
+   "xmodel_sqnr_db": 10.065592341958725,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/conv3/Conv_output_0",
+   "qdq_sqnr_db": 32.5268432230534,
+   "xmodel_sqnr_db": 11.838686225415739,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.2/conv2/Conv_output_0",
+   "qdq_sqnr_db": 32.528228000126724,
+   "xmodel_sqnr_db": 11.10072807199154,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.3/conv2/Conv_output_0",
+   "qdq_sqnr_db": 32.85603113167853,
+   "xmodel_sqnr_db": 8.993353767243997,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.2/Add_output_0",
+   "qdq_sqnr_db": 33.01861029798506,
+   "xmodel_sqnr_db": 5.574283850931955,
+   "measured_after": "Clip(1e-06,inf)"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.2/conv1/Conv_output_0",
+   "qdq_sqnr_db": 33.298514335479965,
+   "xmodel_sqnr_db": 14.007725699681547,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.3/conv1/Conv_output_0",
+   "qdq_sqnr_db": 33.299715472780065,
+   "xmodel_sqnr_db": 7.7150218994189075,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/conv1/Conv_output_0",
+   "qdq_sqnr_db": 33.537984025333216,
+   "xmodel_sqnr_db": 7.821245043036055,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.4/conv1/Conv_output_0",
+   "qdq_sqnr_db": 33.56949035275308,
+   "xmodel_sqnr_db": 7.758503524561692,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.1/conv2/Conv_output_0",
+   "qdq_sqnr_db": 33.65826983307172,
+   "xmodel_sqnr_db": 9.505729744218263,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.1/Add_output_0",
+   "qdq_sqnr_db": 33.66271840968133,
+   "xmodel_sqnr_db": 9.790820839298021,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/conv1/Conv_output_0",
+   "qdq_sqnr_db": 33.9531939797268,
+   "xmodel_sqnr_db": 8.714912389024432,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/Add_output_0",
+   "qdq_sqnr_db": 34.34516656442118,
+   "xmodel_sqnr_db": 11.454856376529488,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.1/Add_output_0",
+   "qdq_sqnr_db": 34.60826284722014,
+   "xmodel_sqnr_db": 17.106366450102765,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.4/conv2/Conv_output_0",
+   "qdq_sqnr_db": 35.75538319967269,
+   "xmodel_sqnr_db": 11.879391744540397,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/conv2/Conv_output_0",
+   "qdq_sqnr_db": 36.2561656708083,
+   "xmodel_sqnr_db": 10.571807971926837,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/conv3/Conv_output_0",
+   "qdq_sqnr_db": 36.63234651844587,
+   "xmodel_sqnr_db": 26.850613084915693,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.1/conv1/Conv_output_0",
+   "qdq_sqnr_db": 38.49966731195468,
+   "xmodel_sqnr_db": 13.587884169089332,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.1/conv1/Conv_output_0",
+   "qdq_sqnr_db": 38.60771193851861,
+   "xmodel_sqnr_db": 16.133979501983184,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/Add_output_0",
+   "qdq_sqnr_db": 39.210708444115525,
+   "xmodel_sqnr_db": 19.61613055851654,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/head/bn_neck/BatchNormalization_output_0",
+   "qdq_sqnr_db": 39.30275480162877,
+   "xmodel_sqnr_db": 4.967257947149376,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.2/conv1/Conv_output_0",
+   "qdq_sqnr_db": 39.378646114543116,
+   "xmodel_sqnr_db": 10.584142455020162,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/conv1/Conv_output_0",
+   "qdq_sqnr_db": 40.0652746889115,
+   "xmodel_sqnr_db": 31.964276676376908,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/conv1/Conv_output_0",
+   "qdq_sqnr_db": 40.485958437013025,
+   "xmodel_sqnr_db": 39.89653885977421,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/conv2/Conv_output_0",
+   "qdq_sqnr_db": 40.67016723528947,
+   "xmodel_sqnr_db": 36.66730821691891,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/conv2/Conv_output_0",
+   "qdq_sqnr_db": 42.58042795397985,
+   "xmodel_sqnr_db": 13.674369908848531,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.2/conv2/Conv_output_0",
+   "qdq_sqnr_db": 42.604215739640296,
+   "xmodel_sqnr_db": 14.24123318613691,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/conv2/Conv_output_0",
+   "qdq_sqnr_db": 42.76648385178824,
+   "xmodel_sqnr_db": 16.741260075597086,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.1/conv2/Conv_output_0",
+   "qdq_sqnr_db": 44.31567028431963,
+   "xmodel_sqnr_db": 20.6034964204188,
+   "measured_after": "Relu"
+  },
+  {
+   "tensor": "images",
+   "qdq_sqnr_db": 45.11063660754482,
+   "xmodel_sqnr_db": 45.11063660754482,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/head/gem/Flatten_output_0",
+   "qdq_sqnr_db": 46.68920387666071,
+   "xmodel_sqnr_db": 3.460181971873886,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 39.89653885977421,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/maxpool/MaxPool_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 40.3022272918774,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 31.964276676376908,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 36.66730821691891,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.0/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 19.61613055851654,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.1/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 16.133979501983184,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.1/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 20.6034964204188,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.1/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 17.106366450102765,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.2/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 14.007725699681547,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.2/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 17.784460040644156,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer1/layer1.2/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 14.585382091412901,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.714912389024432,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 16.741260075597086,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.0/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 11.454856376529488,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.1/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 13.587884169089332,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.1/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 11.866747906680885,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.1/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 9.790820839298021,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.2/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 10.584142455020162,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.2/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 14.24123318613691,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.2/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 10.065592341958725,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.3/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.7150218994189075,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.3/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.993353767243997,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer2/layer2.3/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 9.56335300033369,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.821245043036055,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 13.674369908848531,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.0/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.263281640491249,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.1/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.517618881631142,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.1/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 9.505729744218263,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.1/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.080365007492706,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.2/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 8.080633743172731,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.2/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 11.10072807199154,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.2/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.600900785077984,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.3/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 6.962216591330492,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.3/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 9.237820596128252,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.3/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 6.521732514952148,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.4/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.758503524561692,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.4/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 11.879391744540397,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.4/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.304421728025819,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.5/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.293684570002188,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.5/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 10.271213652047521,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer3/layer3.5/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 7.742286788764484,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 6.884109744564736,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 10.571807971926837,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.0/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 6.070006942319996,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.1/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 6.279952476959092,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.1/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 6.917617052659908,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.1/act3/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 5.497381490500582,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.2/act1/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 5.383232940929627,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/backbone/layer4/layer4.2/act2/Relu_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 5.9947261830570024,
+   "measured_after": ""
+  },
+  {
+   "tensor": "/head/gem/Clip_output_0",
+   "qdq_sqnr_db": Infinity,
+   "xmodel_sqnr_db": 5.574283850931955,
+   "measured_after": ""
+  }
+ ]
+}

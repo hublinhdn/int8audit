@@ -105,6 +105,27 @@
         ]
       }
     },
+    "e4c": {
+      "source": {
+        "commit": "e87b8780d122a4f8b6cd8b8cc942e8cdaa7c12a3",
+        "src_tree": "8a6ec926b48d0fec907d3683e967d72f7b5bfd2f",
+        "tag": "expected-src-2"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    },
     "quickstart": {
       "source": {
         "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
@@ -157,6 +178,8 @@
     "e4b/repair_efficientnet_b0.json": "56c4f3561821cf12f6dca3193f5d3497877df537f0a902083c849946fdb98d15",
     "e4b/repair_mobilenet_v3_large.json": "b26f643579ba01e70a77cd7d7aa4b7ec642cfdad96f8e43c25c61fe9cc8b8d6d",
     "e4b/results.csv": "d27c1e9aab9d6aecd55b9e2f031d033b38215d0e9ca5eff9f7afc846b991cc23",
+    "e4c/repair_teacher_resnet50.json": "edde480ec7a6b1d2fcdceafdba35f3f905a84d07e699a6ebc31f09380e328935",
+    "e4c/results.csv": "63ca65ddf8f17e8ae874f7b055b7db1827a11c69ce19524ea70cec578aff0308",
     "quickstart/results.csv": "e230427a4c1dcef1849a4150d6ce955c24fe3dfe651b93d0b50336e3fe79f5f7"
   }
 }

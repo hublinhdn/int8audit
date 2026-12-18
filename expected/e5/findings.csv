@@ -1,0 +1,5 @@
+code,severity,message
+ENTROPY_SINGLE_THRESHOLD,warning,"rule 'entropy_default': the Entropy calibrator has 128 histogram bins and 128 quantized bins, so it searches 1 threshold candidate and returns the observed range; its result equals MinMax. Use a rule with more bins, such as 'entropy2048'."
+CALIB_POOL_TOO_SMALL,error,calibration size(s) [128] exceed the calibration pool of 100
+DRAWS_OVERLAP,warning,"calibration size(s) [64] exceed half the pool of 100, so repeated draws share most of their samples and the calibration noise is underestimated"
+SINGLE_DRAW,warning,"seeds [1] give one calibration draw per setting; calibration noise cannot be estimated, so no difference between results can be judged. Use at least two seeds."

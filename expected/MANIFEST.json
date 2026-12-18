@@ -126,6 +126,27 @@
         ]
       }
     },
+    "e5": {
+      "source": {
+        "commit": "8a97f1a6cc672056b5bbe6bbcccbf5491e3129fc",
+        "src_tree": "226273a2f5f40f572c0b6ce70a40258409ce55c6",
+        "tag": "expected-src-3"
+      },
+      "environment": {
+        "machine": "x86_64",
+        "processor": "x86_64",
+        "system": "Linux 6.8.0-90-generic",
+        "python": "3.12.3",
+        "numpy": "2.5.5",
+        "onnx": "1.21.0",
+        "onnxruntime": "1.26.0",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700F",
+        "cpu_flags": [
+          "avx2",
+          "avx_vnni"
+        ]
+      }
+    },
     "quickstart": {
       "source": {
         "commit": "963a0dc4be9f526080b41f18394e71c797f8d672",
@@ -180,6 +201,7 @@
     "e4b/results.csv": "d27c1e9aab9d6aecd55b9e2f031d033b38215d0e9ca5eff9f7afc846b991cc23",
     "e4c/repair_teacher_resnet50.json": "edde480ec7a6b1d2fcdceafdba35f3f905a84d07e699a6ebc31f09380e328935",
     "e4c/results.csv": "63ca65ddf8f17e8ae874f7b055b7db1827a11c69ce19524ea70cec578aff0308",
+    "e5/findings.csv": "ace13b6dd4b5b5542ff6f34c0a7fa79036249730e8bbfce59bddc88a180650c8",
     "quickstart/results.csv": "e230427a4c1dcef1849a4150d6ce955c24fe3dfe651b93d0b50336e3fe79f5f7"
   }
 }

@@ -39,6 +39,9 @@ that model are then not comparable, and the difference lies in the export, not i
 
 int8audit seeds every calibration draw and the evaluation subset, so a rerun quantizes the same images and
 evaluates the same images.
+Every model runs on ONNX Runtime's CPU execution provider, including the embedding extraction of the
+retrieval examples, so GPU math modes such as TF32 do not enter the results; `tests/test_cpu_only.py` keeps it so.
+The model files themselves are pinned by their SHA-256 in `results.csv`.
 
 1. Same machine, same library versions: the rerun is expected to be identical in every stored digit, and
    `verify.sh` requires exactly that by default.

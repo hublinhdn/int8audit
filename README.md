@@ -1,6 +1,6 @@
 # int8audit
 
-Task-level auditing of 8-bit post-training quantization of ONNX models.
+A noise-aware toolkit for auditing 8-bit post-training quantization of ONNX models.
 
 > **Status: pre-release.** The package works end to end and is tested, but it has not been released yet.
 

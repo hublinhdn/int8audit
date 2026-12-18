@@ -194,3 +194,21 @@ def test_out_option_overrides_the_configured_folder(tmp_path, tiny_model, tiny_d
     assert main(["noise", "--config", str(cfg), "--out", str(elsewhere)]) == 0
     assert (elsewhere / "results.csv").exists()
     assert not (tmp_path / "out" / "results.csv").exists()
+
+
+def _findings(path):
+    return [(r["code"], r["severity"]) for r in csv.DictReader(open(path))]
+
+
+def test_check_writes_its_findings_to_a_csv(tmp_path, tiny_model, tiny_data):
+    cfg = _config(tmp_path, tiny_model, tiny_data, rules=["minmax", "entropy_default"], n_calib=[64, 128], seeds=[1])
+    assert main(["check", "--config", str(cfg)]) == 1  # the pool of 100 cannot hold 128 samples
+    assert sorted(_findings(tmp_path / "out" / "findings.csv")) == [
+        ("CALIB_POOL_TOO_SMALL", "error"), ("DRAWS_OVERLAP", "warning"),
+        ("ENTROPY_SINGLE_THRESHOLD", "warning"), ("SINGLE_DRAW", "warning")]
+
+
+def test_check_without_findings_writes_a_csv_with_only_the_header(tmp_path, tiny_model, tiny_data):
+    cfg = _config(tmp_path, tiny_model, tiny_data, rules=["minmax"], n_calib=[32], seeds=[1, 2])
+    assert main(["check", "--config", str(cfg)]) == 0
+    assert (tmp_path / "out" / "findings.csv").read_text() == "code,severity,message\n"

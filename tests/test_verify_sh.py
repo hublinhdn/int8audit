@@ -96,3 +96,10 @@ def test_every_configuration_named_in_verify_sh_exists():
     paths = re.findall(r"echo (configs/\S+\.yaml)", text)
     assert "configs/e4c_repair_retrieval.yaml" in paths
     assert [p for p in paths if not (ROOT / p).is_file()] == []
+
+
+def test_the_configuration_trap_example_is_a_known_name(tmp_path, tiny_model, tiny_data):
+    repo = _repo(tmp_path, tiny_model, tiny_data)
+    res = _verify(repo, "e5")
+    assert "unknown argument" not in res.stderr
+    assert "MANIFEST.json is missing" in res.stderr

@@ -44,3 +44,10 @@ def test_pool_checks():
     assert [f.code for f in check_pool(100, [150])] == ["CALIB_POOL_TOO_SMALL"]
     assert [f.code for f in check_pool(100, [80])] == ["DRAWS_OVERLAP"]
     assert check_pool(1000, [64, 256]) == []
+
+
+def test_a_single_seed_is_flagged_before_anything_is_measured():
+    from int8audit.audit_config import check_seeds
+
+    assert [f.code for f in check_seeds([1])] == ["SINGLE_DRAW"]
+    assert check_seeds([1, 2]) == []

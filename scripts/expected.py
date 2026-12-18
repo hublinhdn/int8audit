@@ -36,7 +36,7 @@ def _sha256(path: Path) -> str:
 
 def _kept(run_dir: Path) -> list[Path]:
     run_dir = Path(run_dir)
-    files = [run_dir / "results.csv"] if (run_dir / "results.csv").exists() else []
+    files = [run_dir / n for n in ("results.csv", "findings.csv") if (run_dir / n).exists()]
     return files + sorted(run_dir.glob("locate_*.csv")) + sorted(run_dir.glob("repair_*.json"))
 
 
@@ -212,6 +212,18 @@ def _compare_locate(exp: Path, run: Path, rep: Report, tol_db: float) -> None:
                 rep.fail(f"{exp.name}: {t} {col} = {got[t][col]} (expected {want[t][col]})")
 
 
+def _compare_findings(exp: Path, run: Path, rep: Report) -> None:
+    """Configuration findings carry no measured value, so they must match exactly whatever the tolerance."""
+    want = [tuple(r.values()) for r in _read_results(exp)]
+    got = [tuple(r.values()) for r in _read_results(run)]
+    for row in want:
+        if row not in got:
+            rep.fail(f"findings.csv: missing {row[0]} ({row[1]}): {row[2]}")
+    for row in got:
+        if row not in want:
+            rep.fail(f"findings.csv: extra {row[0]} ({row[1]}): {row[2]}")
+
+
 def _compare_repair(exp: Path, run: Path, rep: Report, tol_db: float) -> None:
     want, got = json.loads(exp.read_text()), json.loads(run.read_text())
     for k in sorted(set(want) | set(got)):
@@ -270,6 +282,8 @@ def compare(expected_dir, run_dir, tol: float = 0.0, tol_db: float = 0.0) -> Rep
             rep.fail(f"{exp.name}: not produced by this run")
         elif exp.name == "results.csv":
             _compare_results(exp, run, rep, tol)
+        elif exp.name == "findings.csv":
+            _compare_findings(exp, run, rep)
         elif exp.name.startswith("locate_"):
             _compare_locate(exp, run, rep, tol_db)
         else:

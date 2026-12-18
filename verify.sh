@@ -3,7 +3,7 @@
 #
 #   bash verify.sh                    # the quickstart only (a few minutes, CPU)
 #   bash verify.sh e4b                # one experiment
-#   bash verify.sh all                # quickstart e1 e2 e4 e4_random e4b e4c (many hours)
+#   bash verify.sh all                # quickstart e1 e2 e4 e4_random e4b e4c e5 (many hours)
 #   bash verify.sh --latency e4b      # also time the models (needs an otherwise idle machine)
 #   bash verify.sh --tol 0.002 e1     # accept accuracy differences up to 0.002 (another machine)
 #   bash verify.sh --clean all        # delete each example's quantized models once it is done (saves disk)
@@ -11,9 +11,9 @@
 #
 # Each experiment is run from scratch into runs/verify/<name> (removed first), with the same commands as in
 # the header of its configuration file, then compared file by file with expected/<name> by
-# scripts/expected.py. Accuracy, per-tensor SQNR and the repair rankings are compared; latency is printed,
-# never compared, because it depends on the machine. Data and models must be in place first (see
-# REPRODUCE.md). Exit status: 0 when every experiment passes, 1 otherwise.
+# scripts/expected.py. Accuracy, per-tensor SQNR, the repair rankings and the configuration findings are
+# compared; latency is printed, never compared, because it depends on the machine. Data and models must be
+# in place first (see REPRODUCE.md). Exit status: 0 when every experiment passes, 1 otherwise.
 set -uo pipefail
 cd "$(dirname "$0")"
 
@@ -33,8 +33,8 @@ while [ $# -gt 0 ]; do
     --record) RECORD=1 ;;
     --clean) CLEAN=1 ;;
     -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    all) NAMES+=(quickstart e1 e2 e4 e4_random e4b e4c) ;;
-    quickstart|e1|e2|e3|e4|e4_random|e4b|e4c) NAMES+=("$1") ;;
+    all) NAMES+=(quickstart e1 e2 e4 e4_random e4b e4c e5) ;;
+    quickstart|e1|e2|e3|e4|e4_random|e4b|e4c|e5) NAMES+=("$1") ;;
     *) echo "verify.sh: unknown argument '$1' (see --help)" >&2; exit 2 ;;
   esac
   shift
@@ -51,6 +51,7 @@ config_of() {
     e4_random) echo configs/e4_repair_random.yaml ;;
     e4b) echo configs/e4b_repair_percentile.yaml ;;
     e4c) echo configs/e4c_repair_retrieval.yaml ;;
+    e5) echo configs/e5_config_traps.yaml ;;
   esac
 }
 
@@ -62,6 +63,15 @@ commands_of() {
     e3) echo "check" ;;
     e4|e4b|e4c) echo "check noise repair" ;;
     e4_random) echo "check repair" ;;
+    e5) echo "check" ;;
+  esac
+}
+
+# The exit status each experiment's commands are expected to end with: E5 holds a deliberate error.
+status_of() {
+  case $1 in
+    e5) echo 1 ;;
+    *) echo 0 ;;
   esac
 }
 
@@ -86,8 +96,9 @@ for name in "${NAMES[@]}"; do
   rm -rf "$out"
   ok=1
   for cmd in $(commands_of "$name"); do
-    if ! "$INT8AUDIT" "$cmd" --config "$cfg" --out "$out"; then
-      echo "verify.sh: '$cmd' failed for $name" >&2; ok=0; break
+    rc=0; "$INT8AUDIT" "$cmd" --config "$cfg" --out "$out" || rc=$?
+    if [ "$rc" -ne "$(status_of "$name")" ]; then
+      echo "verify.sh: '$cmd' exited $rc for $name (expected $(status_of "$name"))" >&2; ok=0; break
     fi
   done
   if [ $ok -eq 1 ] && [ $LATENCY -eq 1 ]; then

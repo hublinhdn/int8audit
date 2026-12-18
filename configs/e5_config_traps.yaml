@@ -1,0 +1,18 @@
+# E5: a configuration with deliberate traps, to show what `int8audit check` reports. Nothing is measured.
+#   int8audit check --config configs/e5_config_traps.yaml     (exits 1: one finding is an error)
+# Traps: entropy with ONNX Runtime's default bins (ENTROPY_SINGLE_THRESHOLD); a calibration pool of 100 that
+# cannot hold N=128 (CALIB_POOL_TOO_SMALL) and whose N=64 draws share most samples (DRAWS_OVERLAP); one seed
+# (SINGLE_DRAW). The command line cannot produce the other two findings: the calibration pool is split from
+# the evaluation set (CALIB_EVAL_OVERLAP) and the report compares rules only at one size (MISMATCHED_N).
+models:
+  - {name: resnet18, path: ../models/resnet18.onnx}
+data:
+  kind: imagefolder
+  root: ../data/imagenette2-160/val
+  preprocess: {resize: 224, crop: 224, interpolation: bilinear}
+split: {pool_size: 100, seed: 0}
+rules: [minmax, entropy_default]
+n_calib: [64, 128]
+seeds: [1]
+metric: top1_imagenette
+out: ../runs/e5

@@ -16,7 +16,7 @@ import numpy as np
 import onnxruntime as ort
 
 from . import locate as _locate
-from .audit_config import check_comparison, check_overlap, check_pool, check_rule
+from .audit_config import check_comparison, check_overlap, check_pool, check_rule, check_seeds
 from .bench import Latency, latency_round_robin, size_mb
 from .calibrate import SampleReader, batch_for, draw, split_pool
 from .config import Config, load_config
@@ -90,7 +90,11 @@ def cmd_check(cfg: Config) -> int:
     pool = int(cfg.split["pool_size"])
     calib, ev_idx = split_pool(len(ds), pool, int(cfg.split.get("seed", 0)))
     findings = ([f for r in cfg.rules for f in check_rule(RULES[r])] + check_pool(pool, cfg.n_calib)
-                + check_overlap(calib, ev_idx))
+                + check_seeds(cfg.seeds) + check_overlap(calib, ev_idx))
+    with open(cfg.out / "findings.csv", "w", newline="") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["code", "severity", "message"])
+        w.writerows([f.code, f.severity, f.message] for f in findings)
     for f in findings:
         print(f"{f.severity.upper()} {f.code}: {f.message}")
     if not findings:

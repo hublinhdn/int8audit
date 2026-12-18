@@ -203,3 +203,18 @@ def test_a_swap_still_checks_each_tensors_sqnr(tmp_path):
 def test_a_random_ranking_must_match_exactly_whatever_the_tolerance(tmp_path):
     exp, run = _ranked_pair(tmp_path, [("t1", 18.5), ("t2", 18.6)], [("t2", 18.6), ("t1", 18.5)], rank_by="random")
     assert not expected.compare(exp, run, tol_db=1.0).ok
+
+
+def test_findings_are_kept_and_compared_exactly(tmp_path):
+    a = _run(tmp_path, "a")
+    (a / "findings.csv").write_text("code,severity,message\nSINGLE_DRAW,warning,one draw\n")
+    exp = tmp_path / "expected"
+    expected.collect(a, exp)
+    assert (exp / "findings.csv").exists()
+    b = _run(tmp_path, "b")
+    (b / "findings.csv").write_text("code,severity,message\nSINGLE_DRAW,warning,one draw\n")
+    assert expected.compare(exp, b).ok
+    (b / "findings.csv").write_text("code,severity,message\n")
+    report = expected.compare(exp, b, tol=1.0, tol_db=10.0)
+    assert not report.ok
+    assert any("findings.csv" in line and "SINGLE_DRAW" in line for line in report.lines)

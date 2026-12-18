@@ -57,9 +57,10 @@ An audit is described by a YAML file (see `configs/quickstart.yaml`):
 | `out` | output folder; `latency` sets `threads`, `rounds`, `iters`, `warmup` |
 | `repair` | optional, for `repair`: `{threshold, steps, rank_by, locate_images, seed, fold_weights}`; `threshold` is the largest acceptable mean drop from FP32; `steps` (default `[1, 2, 4, 8, 16, 32, 64, 128, all]`) are numbers of tensors kept in FP32; `rank_by` is `qdq` (lowest isolated SQNR first, the default), `xmodel`, `order` or `random`; `fold_weights` (default `true`) stores the weights of the nodes a hybrid runs in FP32 in FP32 |
 
-Commands: `check` (configuration findings only), `sweep` (every rule and size, first seed), `noise` (every
-seed), `locate` (per-tensor SQNR), `repair` (the F6 ladder on the first rule and size, every seed), `bench`
-(latency of FP32, INT8 and any repair hybrids already built), `report`, and `run` (check, noise, bench, report).
+Commands: `check` (configuration findings only, also written to `findings.csv`; exits 1 on an error), `sweep`
+(every rule and size, first seed), `noise` (every seed), `locate` (per-tensor SQNR), `repair` (the F6 ladder on
+the first rule and size, every seed), `bench` (latency of FP32, INT8 and any repair hybrids already built),
+`report`, and `run` (check, noise, bench, report).
 
 Repair works on activation tensors, the unit `locate` measures: a tensor is kept in FP32 by removing its
 quantize/dequantize pair. A node that loses its pair can no longer run as an integer kernel; ONNX Runtime then

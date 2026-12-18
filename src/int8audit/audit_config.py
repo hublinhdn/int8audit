@@ -59,6 +59,15 @@ def check_comparison(results: list[NoiseResult]) -> list[Finding]:
     return found
 
 
+def check_seeds(seeds) -> list[Finding]:
+    """A configuration with one calibration draw per setting cannot estimate calibration noise."""
+    if len(seeds) < 2:
+        return [Finding("SINGLE_DRAW", "warning",
+                        f"seeds {list(seeds)} give one calibration draw per setting; calibration noise cannot be "
+                        "estimated, so no difference between results can be judged. Use at least two seeds.")]
+    return []
+
+
 def check_overlap(calib_idx, eval_idx) -> list[Finding]:
     common = set(map(int, calib_idx)) & set(map(int, eval_idx))
     if common:

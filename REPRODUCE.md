@@ -15,7 +15,7 @@ models and prints the table, without comparing it.
 | Unit tests | `pytest -q` | the package, offline, on a tiny generated model | nothing |
 | Quickstart | `bash verify.sh` | calibration, noise and evaluation end to end, 2 models | Imagenette (99 MB) |
 | One example | `bash verify.sh e4b` | one published example | its data and models |
-| Everything | `bash verify.sh all` | quickstart, E1, E2, E4, E4 random order, E4b, E4c | all data and models; many hours |
+| Everything | `bash verify.sh all` | quickstart, E1, E2, E4, E4 random order, E4b, E4c, E5 | all data and models; many hours |
 
 `verify.sh` ends with `verify.sh: PASS` or `verify.sh: FAIL (...)`, and exits with 0 or 1. For each example it
 prints the largest difference it saw, so a mismatch shows its size.

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- E5: a configuration with deliberate traps (`configs/e5_config_traps.yaml`), in `verify.sh all`; nothing is
+  measured, `int8audit check` is expected to exit 1. `check` writes its findings to `findings.csv`, which
+  `verify.sh` compares exactly, and flags a single seed (`SINGLE_DRAW`) from the configuration.
+
 - `scripts/expected.py compare`: with `--tol-db`, the repair ranking accepts two tensors trading places when their
   expected SQNRs are at most twice the tolerance apart (measured on ARM); random and graph-order rankings still
   match exactly. REPRODUCE.md and KNOWN_ISSUES.md give the differences measured on an Apple M1 Pro.

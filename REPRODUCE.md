@@ -43,8 +43,8 @@ evaluates the same images.
 1. Same machine, same library versions: the rerun is expected to be identical in every stored digit, and
    `verify.sh` requires exactly that by default.
 2. Another x86-64 machine: INT8 kernels depend on the instruction set (AVX2, AVX-VNNI, AVX-512 VNNI), so small
-   differences are possible. The difference measured on a second x86-64 machine will be given here, with the
-   tolerance to pass to `verify.sh --tol` and `--tol-db`. Not measured yet.
+   differences are possible. Not measured: no second x86-64 machine was checked. The Apple M1 Pro
+   difference in item 3 is the only cross-machine difference measured so far.
 3. ARM, including Apple Silicon: ONNX Runtime uses other INT8 kernels. Measured on an Apple M1 Pro
    (macOS, Python 3.13, the same library versions as `requirements.lock`, the same model files and images)
    against the x86 reference, for `quickstart`, `e1` and `e4b`: FP32 results identical; INT8 accuracy up to

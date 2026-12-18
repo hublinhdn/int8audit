@@ -13,7 +13,8 @@ def test_every_inference_session_names_only_the_cpu_provider():
     sessions = []
     for path in SRC.rglob("*.py"):
         for node in ast.walk(ast.parse(path.read_text())):
-            if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) == "InferenceSession":
+            name = getattr(node.func, "attr", getattr(node.func, "id", "")) if isinstance(node, ast.Call) else ""
+            if name == "InferenceSession":
                 providers = [k.value for k in node.keywords if k.arg == "providers"]
                 ok = (len(providers) == 1 and isinstance(providers[0], ast.List)
                       and [getattr(e, "value", None) for e in providers[0].elts] == ["CPUExecutionProvider"])

@@ -1,5 +1,5 @@
 {
-  "title": "int8audit: task-level auditing of 8-bit post-training quantization of ONNX models",
+  "title": "int8audit: a noise-aware toolkit for auditing 8-bit post-training quantization of ONNX models",
   "upload_type": "software",
   "license": "MIT",
   "creators": [

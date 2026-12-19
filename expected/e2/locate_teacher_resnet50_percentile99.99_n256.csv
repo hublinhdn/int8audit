@@ -1,4 +1,5 @@
 tensor,qdq_sqnr_db,xmodel_sqnr_db,measured_after
+images,45.120,45.120,
 /backbone/act1/Relu_output_0,40.620,40.036,
 /backbone/maxpool/MaxPool_output_0,inf,40.441,
 /backbone/layer1/layer1.0/downsample/downsample.0/Conv_output_0,33.132,26.330,
@@ -73,4 +74,3 @@ tensor,qdq_sqnr_db,xmodel_sqnr_db,measured_after
 /head/gem/GlobalAveragePool_output_0,29.350,2.769,
 /head/gem/Flatten_output_0,48.608,6.435,
 /head/bn_neck/BatchNormalization_output_0,40.564,7.929,
-images,45.120,45.120,

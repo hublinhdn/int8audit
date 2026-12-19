@@ -3,6 +3,7 @@ message: "If you use this software, please cite it as below."
 type: software
 title: "int8audit: a noise-aware toolkit for auditing 8-bit post-training quantization of ONNX models"
 version: 1.0.0
+date-released: 2026-12-19
 license: MIT
 repository-code: "https://github.com/hublinhdn/int8audit"
 keywords:

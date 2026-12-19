@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-19)
+
+Verified before tagging:
+
+- `expected/` holds the recorded results of eight examples (quickstart, E1, E2, E4, E4 with a random ranking,
+  E4b, E4c, E5), recorded from tag `expected-src-4` (commit e294eb4, whose `src/` tree is the one released here)
+  on an Intel Core i7-13700F with ONNX Runtime 1.26.0; `verify.sh` passed on every example.
+- Against the previous recording (tag `expected-1`), every accuracy and SQNR value is unchanged. Three things
+  differ, all from changes listed below: `locate` files list the graph input first; the random ranking of E4 is
+  drawn over that order, so the same seed picks other tensors and the random control's numbers change; every
+  example now has a `findings.csv`.
+- On an Apple M1 Pro the quickstart, E1 and E4b pass with `--tol 0.005 --tol-db 1.5` (measured at tag
+  `expected-src-2`; REPRODUCE.md gives the differences).
+- 157 tests and the linter pass.
 
 - Comparisons of two results measured on the same calibration draws also give a paired verdict (the noise rule
   applied to the per-draw differences), in two new report columns.

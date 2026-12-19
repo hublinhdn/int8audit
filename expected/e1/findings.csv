@@ -1,0 +1,2 @@
+code,severity,message
+ENTROPY_SINGLE_THRESHOLD,warning,"rule 'entropy_default': the Entropy calibrator has 128 histogram bins and 128 quantized bins, so it searches 1 threshold candidate and returns the observed range; its result equals MinMax. Use a rule with more bins, such as 'entropy2048'."

@@ -2,7 +2,10 @@
 
 A noise-aware toolkit for auditing 8-bit post-training quantization of ONNX models.
 
-> **Status: pre-release.** The package works end to end and is tested, but it has not been released yet.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25404274.svg)](https://doi.org/10.5281/zenodo.25404274)
+
+Version 1.0.0 is archived at Zenodo as [10.5281/zenodo.25404275](https://doi.org/10.5281/zenodo.25404275); the badge above
+resolves to the latest version. `CITATION.cff` gives the citation.
 
 int8audit takes an FP32 ONNX model, a source of calibration images and an evaluation metric, and answers the
 deployment question: is the INT8 version of this model usable, and is the difference I see real? Every answer

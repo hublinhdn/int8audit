@@ -6,6 +6,14 @@ version: 1.0.0
 date-released: 2026-12-19
 license: MIT
 repository-code: "https://github.com/hublinhdn/int8audit"
+doi: 10.5281/zenodo.25404274
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25404274
+    description: "All versions (concept DOI)"
+  - type: doi
+    value: 10.5281/zenodo.25404275
+    description: "Version 1.0.0"
 keywords:
   - post-training quantization
   - ONNX Runtime

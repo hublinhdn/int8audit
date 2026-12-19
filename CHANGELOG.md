@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- README and CITATION.cff give the Zenodo DOIs of the 1.0.0 release (10.5281/zenodo.25404275) and of all
+  versions (10.5281/zenodo.25404274); the README no longer calls the package a pre-release.
+
 ## 1.0.0 (2026-12-19)
 
 Verified before tagging:

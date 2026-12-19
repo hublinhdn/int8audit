@@ -31,6 +31,11 @@ python scripts/prepare_cub200.py --cub data/CUB_200_2011 --out data/cub200_test 
 EMBEDKD=/path/to/embedkd OUT=models/embedkd_d1 bash scripts/export_embedkd.sh     # E2, E4c, EmbedKD checkpoints
 ```
 
+The six EmbedKD models of E2 and E4c can also be downloaded as ONNX files from Zenodo,
+[10.5281/zenodo.25404718](https://doi.org/10.5281/zenodo.25404718): put the six `.onnx` files in
+`models/embedkd_d1/` and check them with the `SHA256SUMS` file of that record. These are the files the recorded
+results were measured on, so no export is needed.
+
 Every row of a result carries the SHA-256 of the ONNX model it was measured on. If an exported model differs
 from the reference export (another torch version, for instance), `verify.sh` says so by name: the values of
 that model are then not comparable, and the difference lies in the export, not in int8audit.

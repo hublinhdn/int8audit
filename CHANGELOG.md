@@ -4,6 +4,7 @@
 
 - README and CITATION.cff give the Zenodo DOIs of the 1.0.0 release (10.5281/zenodo.25404275) and of all
   versions (10.5281/zenodo.25404274); the README no longer calls the package a pre-release.
+- REPRODUCE.md points to the Zenodo record of the six EmbedKD ONNX models of E2 and E4c (10.5281/zenodo.25404718).
 
 ## 1.0.0 (2026-12-19)
 
